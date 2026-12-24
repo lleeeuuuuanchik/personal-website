@@ -16,7 +16,6 @@ usePageSeo(`${project.title} | Леван Лазаров`, project.lead, `/work/
 
 const flying = useFlying()
 const name = (shot: string, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
-const story = project.story && [['Задача', project.story.task], ['Что сделал', project.story.done], ['Что вышло', project.story.result]]
 </script>
 
 <template>
@@ -42,9 +41,14 @@ const story = project.story && [['Задача', project.story.task], ['Что �
     </div>
 
     <main class="arc" :style="name(slug, 'arc')">
-      <dl v-if="story" class="story">
-        <div v-for="[head, text] in story" :key="head"><dt>{{ head }}</dt><dd>{{ text }}</dd></div>
-      </dl>
+      <section>
+        <h2>История</h2>
+        <ul class="story">
+          <li v-for="[label, head, text] in project.story" :key="label" :style="{ '--long': Math.max(...head.split(' ').map(w => w.length)) }">
+            <div><span>{{ label }}</span><h3>{{ head }}</h3><p>{{ text }}</p></div>
+          </li>
+        </ul>
+      </section>
 
       <section class="tour">
         <div class="window">
@@ -119,7 +123,21 @@ h2 { font-size: clamp(56px, 11vw, 200px); }
 dl { display: grid; }
 dt { font: 900 clamp(36px, 3.4vw, 64px) / .9 var(--display); text-transform: uppercase; }
 dd { margin: 10px 0 0; max-width: 40ch; font-size: clamp(17px, 1.25vw, 21px); line-height: 1.4; }
-.story { grid-template-columns: repeat(3, 1fr); gap: 32px clamp(24px, 4vw, 72px); }
+
+/* Рассказ о проекте: четыре плитки, широкие по диагонали, первая в цвете проекта */
+.story { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(8px, .9vw, 16px); margin-top: clamp(28px, 3.4vw, 60px); }
+.story li { grid-column: span 5; container-type: inline-size; }
+.story li:nth-child(3n + 1) { grid-column: span 7; }
+.story div { --pad: clamp(22px, 2.6vw, 48px); --tile: #fff; display: flex; flex-direction: column; height: 100%; min-height: clamp(260px, 27vw, 480px); padding: var(--pad); border-radius: clamp(28px, 3.4vw, 60px); background: var(--tile); transition: rotate .5s cubic-bezier(.3, 1.8, .5, 1); }
+.story li:nth-child(1) div { --tile: var(--bg); color: var(--fg); }
+.story li:nth-child(2) div { --tile: var(--ink); color: var(--paper); }
+.story li:nth-child(4) div { --tile: #8ccbff; }
+.story li:hover div { rotate: -1deg; }
+.story li:nth-child(even):hover div { rotate: 1deg; }
+.story span { font-size: clamp(16px, 1.25vw, 21px); font-weight: 500; }
+/* Широкие буквы вроде «М» и «Ж» занимают до .54 высоты */
+.story h3 { margin: clamp(14px, 1.4vw, 26px) 0 clamp(28px, 3vw, 56px); font-size: min(clamp(52px, 7.6vw, 150px), (100cqw - 2 * var(--pad)) / (var(--long) * .54)); line-height: .92; }
+.story p { max-width: 40ch; margin-top: auto; font-size: clamp(17px, 1.35vw, 23px); font-weight: 500; line-height: 1.4; text-wrap: pretty; }
 
 /* Панель в цвете проекта: сайт листается в окне вместе со страницей */
 .tour { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 72px); padding: clamp(20px, 3.4vw, 60px); border-radius: clamp(28px, 3.4vw, 60px); background: var(--bg); color: var(--fg); }
@@ -169,10 +187,12 @@ dd { margin: 10px 0 0; max-width: 40ch; font-size: clamp(17px, 1.25vw, 21px); li
 .next b { position: relative; z-index: 1; display: block; width: min-content; margin-top: 16px; font: 900 clamp(60px, 9vw, 170px) / .82 var(--display); text-transform: uppercase; }
 .next img { position: absolute; top: 24%; right: 0; width: 46%; height: auto; border-radius: 12px 0 0; }
 @media (max-width: 860px) {
-  .tour, .story { grid-template-columns: minmax(0, 1fr); }
+  .tour { grid-template-columns: minmax(0, 1fr); }
   .tour .window { height: 118vw; max-height: 80svh; order: 1; margin-bottom: 4px; }
 }
 @media (max-width: 760px) {
+  .story li:nth-child(n) { grid-column: 1 / -1; }
+  .story div { min-height: 0; }
   .next { height: 380px; }
   .next img { top: 58%; width: 80%; }
 }
