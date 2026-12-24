@@ -50,7 +50,7 @@ const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
           </div>
         </li>
       </ul>
-      <OrderReceipt />
+      <OrderBuilder />
     </main>
   </div>
 </template>

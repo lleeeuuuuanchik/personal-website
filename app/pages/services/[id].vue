@@ -83,7 +83,7 @@ function toggle(i: number) {
           </div>
         </div>
       </section>
-      <OrderReceipt :service="service.name" />
+      <OrderBuilder :service="service.name" />
     </main>
 
     <NuxtLink class="next" :to="`/services/${next.id}`" :style="{ '--bg': next.bg, '--fg': next.ink }">
