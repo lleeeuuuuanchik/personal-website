@@ -9,7 +9,7 @@ interface Ball {
   px: number
   py: number
   angle: number
-  /** Касается соседа или пола: в куче скорость гаснет быстрее */
+  /** Касается соседа, буквы или пола: в куче скорость гаснет быстрее */
   touching: boolean
   /** Где был при прошлой проверке на покой */
   sx: number
@@ -58,6 +58,8 @@ async function start() {
   if (signal.aborted) return
 
   let radius = 1
+  /** Буквы, на которых лежат предметы: края в координатах сцены */
+  let solids: { el: Element, left: number, right: number, top: number, bottom: number }[] = []
   /** Верх футера в координатах сцены: выше предметы не утащить */
   let lid = halfH
 
@@ -80,21 +82,41 @@ async function start() {
     const h = el.clientHeight
     lid = halfH - (h - host.clientHeight) * (2 * halfH / h)
     stage.resize(w, h)
-    // Размер такой, чтобы куча заняла пустое место под контактами
-    const pit = parseFloat(getComputedStyle(host).paddingBottom)
+    const unit = 2 * halfH / h
+    const home = el.getBoundingClientRect()
+    solids = [...host.querySelectorAll('[data-solid]')].map((solid) => {
+      const box = solid.getBoundingClientRect()
+      return {
+        el: solid,
+        left: (box.left - home.left) * unit - stage.halfW,
+        right: (box.right - home.left) * unit - stage.halfW,
+        top: halfH - (box.top - home.top) * unit,
+        bottom: halfH - (box.bottom - home.top) * unit,
+      }
+    })
+    // Щели между буквами и словами закрыты, иначе предметы проваливаются на ссылки
+    solids.forEach((s, i) => {
+      const next = solids[i + 1]
+      if (next && next.left > s.left) s.right = next.left
+    })
+    // Размер такой, чтобы куча заняла пустое место над буквами
+    const pit = parseFloat(getComputedStyle(host).paddingTop)
     const px = Math.sqrt((pit * w * 0.42) / (Math.PI * models.length))
-    radius = Math.min(px, 84) * (2 * halfH / h)
+    radius = Math.min(px, 84) * unit
   }
   resize()
 
-  const balls: Ball[] = models.map((model, i) => {
+  function toss(model: Group, i: number): Ball {
     const group = new Group()
     group.add(model)
     scene.add(group)
-    const x = (Math.random() * 2 - 1) * stage.halfW * 0.6
-    const y = halfH + radius + i * radius * 0.9
+    const x = (Math.random() * 2 - 1) * stage.halfW * 0.8
+    const y = edge + radius + i * radius * 0.9
     return { group, x, y, px: x + (Math.random() - 0.5) * 0.02, py: y, angle: (Math.random() - 0.5) * 2, touching: false, sx: x, sy: y, poked: -Infinity }
-  })
+  }
+  // Верх, из-за которого падают: край дуги или край экрана
+  let edge = halfH
+  const balls = models.map(toss)
 
   let held: Ball | null = null
   // Улеглась, значит спит, пока кто-нибудь не потащит предмет
@@ -119,11 +141,11 @@ async function start() {
       dragged = true
       asleep = false
     }
-    const over = e.target instanceof Element && !e.target.closest('a')
+    const over = e.target instanceof Element && !e.target.closest('a, button')
     host.style.cursor = held ? 'grabbing' : over && under() ? 'grab' : ''
   }, { signal, passive: true })
   host.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || (e.target as Element).closest('a')) return
+    if (e.button !== 0 || (e.target as Element).closest('a, button')) return
     track(e)
     const ball = under()
     if (!ball) return
@@ -144,6 +166,67 @@ async function start() {
   }
   window.addEventListener('pointerup', release, { signal })
   window.addEventListener('pointercancel', release, { signal })
+
+  function kick(b: Ball, up: number, aside: number) {
+    b.py = b.y - up
+    b.px = b.x - aside
+    asleep = false
+  }
+  // Буква подпрыгивает под мышкой и подбрасывает то, что на ней лежит
+  host.addEventListener('pointerover', (e) => {
+    const letter = (e.target as Element).closest('[data-solid]')
+    if (calm || held || e.pointerType !== 'mouse' || !letter || letter.contains(e.relatedTarget as Node)) return
+    const box = solids.find(s => s.el === letter)!
+    for (const b of balls) {
+      if (b.x < box.left - radius * 0.5 || b.x > box.right + radius * 0.5 || Math.abs(b.y - box.top - radius) > radius * 0.5) continue
+      kick(b, 0.045, (Math.random() - 0.5) * 0.02)
+    }
+  }, { signal })
+  // Кнопка «Встряхнуть»: всё взлетает, сверху сыплется ещё горсть
+  const HANDFUL = 8
+  host.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-burst]')) return
+    if (!calm) for (const b of balls) kick(b, 0.06 + Math.random() * 0.05, (Math.random() - 0.5) * 0.08)
+    if (balls.length < models.length + 2 * HANDFUL) {
+      for (let i = 0; i < HANDFUL; i++) balls.push(toss(models[Math.floor(Math.random() * models.length)]!.clone(), i + 4))
+    }
+    asleep = false
+    if (calm) {
+      for (let i = 0; i < 1800; i++) simulate()
+      draw()
+    }
+  }, { signal })
+
+  /** Лёг на пол или на букву */
+  function land(b: Ball, y: number) {
+    const fall = b.y - b.py
+    b.y = y
+    b.touching = true
+    if (fall < -0.02) {
+      b.py = b.y + fall * 0.35
+      knock(-fall * 12, b.x / stage.halfW)
+    }
+    b.px += (b.x - b.px) * 0.12 // трение: где упал, там и лежит
+  }
+  /** Буква для предмета твёрдая: сверху держит, сбоку и снизу не пускает */
+  function rest(b: Ball) {
+    for (const s of solids) {
+      const x = Math.min(Math.max(b.x, s.left), s.right)
+      const y = Math.min(Math.max(b.y, s.bottom), s.top)
+      const dx = b.x - x
+      const dy = b.y - y
+      const d = Math.hypot(dx, dy)
+      if (d >= radius) continue
+      // Середина внутри буквы: предмет бросили прямо в неё, выталкиваем наверх
+      if (!d || (y === s.top && !dx)) {
+        land(b, s.top + radius)
+        continue
+      }
+      b.x += dx / d * (radius - d)
+      b.y += dy / d * (radius - d)
+      b.touching = true
+    }
+  }
 
   // ponytail: все предметы для физики круглые, для куч из палок и коробок нужен Rapier
   function simulate() {
@@ -193,19 +276,11 @@ async function start() {
           }
         }
         a.x = Math.min(Math.max(a.x, radius - stage.halfW), stage.halfW - radius)
+        if (!fixed(a)) rest(a)
         const floor = radius - halfH
         // Стена слегка отталкивает, иначе вдоль неё вырастает столб
         if (stage.halfW - Math.abs(a.x) < radius * 1.05 && a.y > floor + radius) a.x -= Math.sign(a.x) * radius * 0.006
-        if (a.y < floor) {
-          const fall = a.y - a.py
-          a.y = floor
-          a.touching = true
-          if (fall < -0.02) {
-            a.py = a.y + fall * 0.35
-            knock(-fall * 12, a.x / stage.halfW)
-          }
-          a.px += (a.x - a.px) * 0.12 // трение о пол: где упал, там и лежит
-        }
+        if (a.y < floor) land(a, floor)
       }
     }
     for (const b of balls) {
@@ -239,7 +314,6 @@ async function start() {
   if (signal.aborted) return
 
   // Если дуга уже ушла за верх экрана, очередь ждёт у края экрана, чтобы не было паузы
-  let edge = halfH
   function follow() {
     const box = el.getBoundingClientRect()
     const top = halfH - Math.max(-box.top, 0) * (2 * halfH / box.height)

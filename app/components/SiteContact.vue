@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Высоту футера знает главная: ровно столько список проектов стоит на месте, пока его накрывают
+// Высоту футера знает главная: ровно столько последний блок стоит на месте, пока его накрывают
 const foot = useState('foot', () => 0)
 const contact = useTemplateRef('contact')
 onMounted(() => {
@@ -7,44 +7,88 @@ onMounted(() => {
   size.observe(contact.value!)
   onBeforeUnmount(() => size.disconnect())
 })
+
+const PHONE = '+79631798877'
+const copied = ref(false)
+/** С мышью номер копируется, на телефоне ссылка просто звонит */
+async function copy(e: MouseEvent) {
+  if (!matchMedia('(hover: hover)').matches) return
+  e.preventDefault()
+  try {
+    await navigator.clipboard.writeText(PHONE)
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 1600)
+  }
+  catch {
+    location.href = `tel:${PHONE}`
+  }
+}
 </script>
 
 <template>
   <footer id="contact" ref="contact" class="contact">
     <!-- Готовим за полтора экрана до футера, чтобы падение началось сразу -->
     <LazyToyPile :hydrate-on-visible="{ rootMargin: '150% 0px' }" />
-    <h2>Есть задача?</h2>
-    <div class="contact-row">
-      <a class="key" :href="TELEGRAM" target="_blank" rel="noopener" @pointerdown="clack">
-        <img src="/img/keycap.webp" alt="" width="480" height="480" loading="lazy">
-        <span>Нажмите&nbsp;на&nbsp;Л, откроется Телеграм</span>
+    <h2>
+      <a :href="TELEGRAM" target="_blank" rel="noopener" aria-label="Напишите мне в Телеграм">
+        <!-- На буквах лежат предметы: data-solid для ToyPile -->
+        <span v-for="word in ['Напишите', 'мне']" :key="word" class="word" aria-hidden="true"><span v-for="(letter, i) in word" :key="i" class="letter" data-solid><span>{{ letter }}</span></span></span>
       </a>
-      <address>
-        <a :href="TELEGRAM" target="_blank" rel="noopener">@lleeeuuuuanchik</a>
-        <a href="tel:+79631798877">+7 963 179-88-77</a>
-        <NuxtLink class="legal" to="/privacy">Персональные данные</NuxtLink>
-      </address>
-    </div>
+    </h2>
+    <button class="button shake" type="button" data-burst @pointerdown="clack">Встряхнуть</button>
+    <address>
+      <a :href="TELEGRAM" target="_blank" rel="noopener">@lleeeuuuuanchik</a>
+      <a :href="`tel:${PHONE}`" class="phone" @click="copy">+7 963 179-88-77<span class="done" :class="{ on: copied }" role="status">{{ copied ? 'Скопировано' : '' }}</span></a>
+    </address>
+    <nav aria-label="Разделы внизу страницы">
+      <NuxtLink to="/#work">Проекты</NuxtLink>
+      <NuxtLink to="/services">Услуги</NuxtLink>
+      <NuxtLink to="/about">Обо мне</NuxtLink>
+      <NuxtLink to="/privacy">Персональные данные</NuxtLink>
+    </nav>
   </footer>
 </template>
 
 <style scoped>
 /* Главная наезжает на футер, остальные страницы стоят над ним */
 .home + .contact { margin-top: calc(var(--foot) * -1); }
-.contact { --arc: clamp(32px, 6vw, 96px); position: relative; padding: clamp(32px, 3.6vw, 64px) var(--edge) clamp(190px, 25svh, 280px); background: var(--ink); color: var(--paper); }
-.contact h2 { font-size: 13vw; white-space: nowrap; }
-.contact h2, .contact-row { position: relative; pointer-events: none; }
-.contact-row a { pointer-events: auto; }
-.contact-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px 40px; margin-top: clamp(16px, 2vw, 32px); }
-.key { display: flex; align-items: center; gap: 24px; text-decoration: none; }
-.key img { width: clamp(112px, 11vw, 180px); height: auto; transition: transform .16s var(--ease); }
-.key:hover img { transform: translateY(6px); }
-.key:active img { transform: translateY(16px) scaleY(.92); }
-.key span { max-width: 14ch; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; }
-address { display: grid; gap: 12px; font-style: normal; font-size: clamp(22px, 2.6vw, 40px); font-weight: 500; letter-spacing: -.02em; }
-address a { text-underline-offset: .2em; text-decoration-thickness: 2px; text-decoration-color: rgb(230 232 236 / .3); transition: text-decoration-color .25s; }
-address .legal { justify-self: start; font-size: 16px; font-weight: 400; letter-spacing: 0; text-decoration-thickness: 1px; }
-address a:hover { text-decoration-color: var(--tomato); }
+/* Отступ сверху занимает куча предметов, лежащая на буквах */
+.contact { --arc: clamp(32px, 6vw, 96px); --pit: clamp(150px, 24svh, 250px); position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(20px, 2.6vw, 44px) clamp(24px, 4vw, 72px); padding: var(--pit) var(--edge) clamp(20px, 2vw, 32px); background: var(--ink); color: var(--paper); }
 .contact::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }
-@media (max-width: 760px) { .contact h2 { font-size: 24vw; white-space: normal; } }
+h2, address, nav { position: relative; }
+h2 { grid-column: 1 / -1; font-size: calc((100vw - 2 * var(--edge)) / 5.5); line-height: .82; white-space: nowrap; pointer-events: none; }
+h2 a { display: flex; justify-content: space-between; text-decoration: none; }
+.word { display: flex; }
+/* Коробка буквы ровно по высоте заглавной, на ней и лежат предметы */
+.letter { display: block; pointer-events: auto; text-box: trim-both cap alphabetic; }
+.letter > span { display: block; transition: color .25s; }
+h2 a:hover .letter > span { color: var(--tomato); }
+@media (hover: hover) { .letter:hover > span { animation: hop .5s var(--ease); } }
+@keyframes hop { 35% { transform: translateY(-.09em) scaleY(1.05); } 70% { transform: translateY(.015em) scaleY(.98); } }
+
+.shake { --face: var(--paper); justify-self: start; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+.shake:hover { --face: var(--tomato); }
+address { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(20px, 3vw, 52px); font-style: normal; font-size: clamp(21px, 2vw, 32px); font-weight: 500; letter-spacing: -.02em; }
+address a, nav a { text-underline-offset: .25em; text-decoration-color: rgb(230 232 236 / .3); transition: text-decoration-color .25s; }
+address a { text-decoration-thickness: 2px; }
+address a:hover, nav a:hover { text-decoration-color: var(--tomato); }
+.phone { position: relative; white-space: nowrap; }
+.done { position: absolute; left: 50%; bottom: calc(100% + 8px); padding: 6px 12px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 20px; letter-spacing: 0; opacity: 0; translate: -50% 8px; transition: opacity .2s, translate .2s var(--ease); pointer-events: none; }
+.done.on { opacity: 1; translate: -50% 0; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 16px; }
+
+@media (max-width: 1180px) {
+  .contact { grid-template-columns: auto 1fr; }
+  address { justify-content: flex-end; }
+  nav { grid-column: 1 / -1; justify-content: space-between; }
+}
+/* На телефоне надпись в две строки, кнопка встаёт справа от «мне» */
+@media (max-width: 760px) {
+  h2 { font-size: calc((100vw - 2 * var(--edge)) / 3.74); }
+  h2 a { display: grid; gap: .1em; }
+  .word:first-child { justify-content: space-between; }
+  h2, .shake { grid-row: 1; }
+  .shake { grid-column: 1 / -1; place-self: end; margin-bottom: calc((9.2vw - 52px) / 2 + 2vw); }
+  address { grid-column: 1 / -1; justify-content: space-between; }
+}
 </style>
