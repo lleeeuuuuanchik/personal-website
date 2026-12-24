@@ -4,6 +4,8 @@ export const TELEGRAM = 'https://t.me/lleeeuuuuanchik'
 export const GITHUB = 'https://github.com/lleeeuuuuanchik'
 export const INSTAGRAM = 'https://www.instagram.com/levan.lazarov/'
 export const EMAIL = 'levanlazarov20@gmail.com'
+/** Собирается из resume/resume.html */
+export const RESUME = '/levan-lazarov-resume.pdf'
 
 /** Одна и та же запись о человеке на всех страницах, поисковик склеивает их по @id */
 export const PERSON = { '@id': '#levan' }
@@ -46,6 +48,7 @@ export function usePageSeo(title: string, description: string, path: string, typ
       'telephone': PHONE,
       'email': EMAIL,
       'address': { '@type': 'PostalAddress', 'addressLocality': 'Тбилиси', 'addressCountry': 'GE' },
+      'knowsLanguage': ['ru', 'en', 'ka', 'de'],
       'url': `${siteUrl}/`,
       'image': `${siteUrl}/img/me.webp`,
       'sameAs': [TELEGRAM, GITHUB, INSTAGRAM],

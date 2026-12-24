@@ -30,7 +30,10 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
         <img class="toy key" data-toy="keycap" src="/img/keycap.webp" alt="" width="480" height="480">
         <h1><span>Привет,</span> <span>я&nbsp;Леван</span></h1>
         <p>Дизайнер и&nbsp;фулстак-разработчик. Делаю сайты, которые хочется потрогать</p>
-        <a class="button" :href="TELEGRAM" target="_blank" rel="noopener">Написать мне</a>
+        <div class="act">
+          <a class="button" :href="TELEGRAM" target="_blank" rel="noopener">Написать мне</a>
+          <a :href="RESUME" download>Скачать резюме</a>
+        </div>
       </section>
     </div>
     <main class="arc">
@@ -40,6 +43,7 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
         <ClientFolders />
         <NuxtLink class="button" to="/#work">Смотреть проекты</NuxtLink>
       </section>
+      <MyResume />
     </main>
   </div>
 </template>
@@ -61,9 +65,10 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
 .window { --deep: 30; left: 5%; top: 31%; width: calc(var(--w) * .16); rotate: -8deg; }
 .code { --deep: 70; left: 71%; top: 11%; rotate: 10deg; }
 .key { --deep: 36; left: 86%; top: 10%; rotate: 12deg; }
-.me p, .me .button { position: absolute; top: calc(var(--row) + var(--size) * .8 + clamp(16px, 3svh, 36px)); }
+.me p, .act { position: absolute; top: calc(var(--row) + var(--size) * .8 + clamp(16px, 3svh, 36px)); }
 .me p { left: var(--edge); width: calc(50% - var(--w) * .5 - var(--edge)); max-width: 15em; font-size: clamp(18px, 1.7vw, 28px); font-weight: 500; line-height: 1.3; }
-.me .button { right: var(--edge); }
+.act { right: var(--edge); display: grid; justify-items: center; gap: 14px; font-weight: 500; }
+.act a + a { text-underline-offset: .25em; }
 @keyframes ride { from { transform: translateX(-50%); } }
 @keyframes slide { from { transform: translateX(var(--from, -60vw)); } }
 @keyframes tape { from { transform: translateX(100%); } }
@@ -76,7 +81,8 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
   .me h1 { line-height: .9; }
   .me h1 span { position: static; display: block; }
   .me p { position: static; width: auto; max-width: 22em; margin-top: 12px; }
-  .me .button, .window, .key { display: none; }
+  .act { position: relative; z-index: 1; top: auto; right: auto; justify-items: start; margin-top: 8px; }
+  .act .button, .window, .key { display: none; }
   .photo { bottom: 0; }
   .back { --tall: calc(var(--screen) * .07); top: auto; bottom: calc(var(--w) * .66); }
   .pencil { left: 2%; top: auto; bottom: calc(var(--w) * .36); }

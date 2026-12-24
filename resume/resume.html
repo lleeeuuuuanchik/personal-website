@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<!-- Резюме на четырёх языках, переводы в langs.js. После правок собрать заново: sh resume/build.sh
+Опыт и языки повторяются в app/components/MyResume.vue -->
+<head>
+<meta charset="utf-8">
+<title>Леван Лазаров, дизайнер и фулстак-разработчик</title>
+<style>
+@font-face { font-family: Onest; font-weight: 100 900; src: url(../node_modules/@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Onest; font-weight: 100 900; src: url(../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Sofia; font-weight: 1 1000; src: url(../node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Sofia; font-weight: 1 1000; src: url(../node_modules/@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Georgian; src: url(../app/assets/fonts/georgian.ttf); }
+@font-face { font-family: Geo; font-weight: 100 900; font-stretch: 62.5% 100%; src: url(fonts/georgian.woff2); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; }
+body { color: #15161a; font: 400 9.5pt / 1.4 Onest, Geo; }
+a { color: inherit; text-decoration-thickness: .5pt; text-underline-offset: 2pt; }
+ul { list-style: none; }
+/* Лист из плиток, как контакты и опыт на сайте */
+.page { display: grid; gap: 3mm; width: 210mm; height: 297mm; padding: 8mm; overflow: hidden; background: #e6e8ec; break-after: page; }
+.page:last-child { break-after: auto; }
+.one { grid-template: 104mm 18mm minmax(0, 1fr) minmax(0, 1fr) 51mm 23mm / repeat(12, minmax(0, 1fr)); }
+.two { grid-template: 25mm 88mm 88mm minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+.tile { display: flex; flex-direction: column; justify-content: space-between; padding: 5mm; border-radius: 6mm; overflow: hidden; background: var(--bg, #fff); color: var(--fg, #15161a); }
+h1, h2, h3, b { font-family: Sofia, Geo; font-weight: 900; font-stretch: 62.5%; line-height: .74; text-transform: uppercase; white-space: nowrap; }
+strong { display: block; font-size: 11.5pt; font-weight: 600; line-height: 1.3; }
+.wide { grid-column: 1 / -1; }
+
+.name svg { display: block; width: 100%; max-height: 82mm; }
+.name div { display: flex; align-items: center; justify-content: space-between; font-size: 13pt; font-weight: 600; }
+.name span { white-space: nowrap; padding: 1.6mm 4mm 1.8mm; border-radius: 9mm; background: #15161a; color: #fff; font-size: 9.5pt; font-weight: 500; }
+.contacts { flex-direction: row; align-items: center; font-weight: 600; }
+.contacts span { display: block; margin-bottom: .6mm; font-size: 8pt; font-weight: 400; }
+.main { grid-column: span 7; grid-row: span 2; }
+.main svg { display: block; align-self: flex-start; height: 42mm; }
+.side { grid-column: span 5; }
+.side h2 { font-size: 45pt; }
+.half { grid-column: span 6; }
+.half h2 { font-size: 34pt; line-height: .86; white-space: normal; }
+.half span { font-size: 9pt; font-weight: 500; }
+.langs { display: grid; grid-template-columns: repeat(4, auto); gap: 3mm; white-space: nowrap; }
+.langs .tile { padding: 4mm 5mm; border-radius: 6mm 6mm 6mm 1.5mm; font-size: 9pt; font-weight: 500; }
+.langs b { font-size: 29pt; }
+.langs [lang='ka'] { font-family: Georgian; font-size: 21pt; line-height: 1; text-transform: none; }
+
+.title { flex-direction: row; align-items: flex-end; font-weight: 500; }
+.title h2 { font-size: 66pt; }
+.work { position: relative; justify-content: flex-start; }
+.work h3 { margin: 2.2mm 0 3mm; font-size: 33pt; }
+.work p { font-size: 9pt; }
+.work a { white-space: nowrap; }
+.work h3.long { font-size: 27.5pt; line-height: .89; }
+.work strong { font-size: 9pt; }
+.work .stack { margin-top: 1.5mm; font-size: 8pt; opacity: .85; }
+/* Скриншот выглядывает снизу */
+.work img { position: absolute; left: 5mm; right: 5mm; top: 47mm; width: calc(100% - 10mm); border-radius: 2.5mm 2.5mm 0 0; }
+.more { justify-content: flex-start; gap: 5mm; }
+.more h2 { font-size: 30pt; }
+.rest { columns: 2; column-gap: 10mm; }
+.rest li { display: flex; justify-content: space-between; gap: 3mm; padding: 1.55mm 0; border-top: .5pt solid #15161a; font-size: 8.5pt; break-inside: avoid; }
+.rest a { font-weight: 600; white-space: nowrap; }
+.rest span { text-align: right; }
+/* Грузинские буквы шире */
+:lang(ka) .name svg { height: 68mm; }
+:lang(ka) .name div { font-size: 11pt; }
+:lang(ka) .side p { font-size: 8.4pt; }
+:lang(ka) .side h2 { font-size: 32pt; line-height: 1; }
+:lang(ka) .title h2 { font-size: 46pt; line-height: 1; }
+:lang(ka) .more h2 { font-size: 22pt; line-height: 1; }
+:lang(ka) .work h3.long { font-size: 24pt; }
+</style>
+</head>
+<body>
+<div class="page one">
+  <header class="tile wide name" style="--bg:#ff5a36">
+    <!-- Крупные надписи сделаны фигурами: текст такого размера перемешивается с соседними строками, когда резюме разбирает программа -->
+    <svg viewBox="8 -655 3133 1406" aria-hidden="true"><path fill="currentColor" d="M77 6Q61 6 44 4Q28 1 15 -2Q8 -4 8 -15V-115Q8 -127 16 -126Q21 -125 25 -124Q29 -124 33 -124Q49 -124 57 -144Q64 -164 66 -213L86 -643Q86 -655 98 -655H424Q437 -655 437 -642V-14Q437 0 424 0H301Q289 0 289 -13V-524H224L209 -201Q205 -124 191 -79Q178 -33 150 -14Q123 6 77 6ZM515 0Q504 0 504 -13V-642Q504 -655 515 -655H826Q837 -655 837 -642V-537Q837 -524 826 -524H652V-393H809Q820 -393 820 -380V-281Q820 -268 809 -268H652V-131H826Q837 -131 837 -118V-13Q837 0 826 0ZM912 0Q899 0 899 -13V-642Q899 -655 911 -655H1074Q1170 -655 1217 -613Q1265 -572 1265 -489Q1265 -438 1245 -403Q1225 -369 1181 -348V-344Q1233 -329 1259 -290Q1285 -251 1285 -191Q1285 -93 1235 -47Q1185 0 1076 0ZM1047 -120H1078Q1108 -120 1124 -141Q1140 -162 1140 -201Q1140 -239 1123 -259Q1107 -279 1076 -279H1047ZM1047 -387H1070Q1094 -387 1108 -407Q1121 -427 1121 -465Q1121 -501 1108 -518Q1095 -535 1068 -535H1047ZM1316 0Q1304 0 1307 -14L1444 -645Q1446 -655 1457 -655H1617Q1628 -655 1630 -645L1766 -15Q1770 0 1758 0H1618Q1608 0 1606 -10L1555 -381Q1550 -415 1546 -449Q1542 -483 1538 -517H1536Q1532 -483 1528 -449Q1524 -415 1519 -381L1465 -11Q1464 0 1452 0ZM1460 -125 1479 -242H1590L1612 -125ZM1814 0Q1802 0 1802 -13V-642Q1802 -655 1814 -655H1938Q1950 -655 1950 -642V-396H2066V-642Q2066 -655 2078 -655H2202Q2214 -655 2214 -642V-13Q2214 0 2202 0H2078Q2066 0 2066 -13V-265H1950V-13Q1950 0 1938 0ZM77 751Q61 751 44 749Q28 746 15 743Q8 741 8 730V630Q8 618 16 619Q21 620 25 621Q29 621 33 621Q49 621 57 601Q64 581 66 532L86 102Q86 90 98 90H424Q437 90 437 103V731Q437 745 424 745H301Q289 745 289 732V221H224L209 544Q205 621 191 666Q178 712 150 731Q123 751 77 751ZM481 745Q469 745 472 731L609 100Q611 90 622 90H782Q793 90 795 100L931 730Q935 745 923 745H783Q773 745 771 735L720 364Q715 330 711 296Q707 262 703 228H701Q697 262 693 296Q689 330 684 364L630 734Q629 745 617 745ZM625 620 644 503H755L777 620ZM1140 751Q1067 751 1023 727Q980 702 964 658Q948 614 954 556Q955 546 960 543Q964 541 971 541H1076Q1088 541 1087 553Q1083 590 1096 610Q1109 630 1141 630Q1172 630 1185 610Q1198 591 1198 548Q1198 508 1185 491Q1171 474 1131 474H1091Q1080 474 1080 461V371Q1080 358 1091 358H1119Q1156 358 1169 338Q1182 318 1182 277Q1182 240 1172 222Q1162 205 1132 205Q1103 205 1093 223Q1083 241 1087 274Q1087 288 1076 288H967Q961 288 958 286Q955 284 954 275Q946 186 993 135Q1039 84 1143 84Q1233 84 1280 126Q1326 168 1326 254Q1326 307 1307 346Q1287 385 1255 404V406Q1294 421 1319 459Q1344 497 1344 553Q1344 651 1291 701Q1237 751 1140 751ZM1376 745Q1364 745 1367 731L1504 100Q1506 90 1517 90H1677Q1688 90 1690 100L1826 730Q1830 745 1818 745H1678Q1668 745 1666 735L1615 364Q1610 330 1606 296Q1602 262 1598 228H1596Q1592 262 1588 296Q1584 330 1579 364L1525 734Q1524 745 1512 745ZM1520 620 1539 503H1650L1672 620ZM1873 745Q1862 745 1862 732V103Q1862 90 1873 90H2025Q2129 90 2179 144Q2228 198 2228 312Q2228 418 2177 474Q2125 530 2028 530H2010V732Q2010 745 1999 745ZM2010 399H2025Q2053 399 2067 378Q2080 356 2080 312Q2080 264 2068 242Q2055 221 2026 221H2010ZM2485 751Q2382 751 2328 692Q2275 634 2275 520V316Q2275 201 2328 143Q2382 84 2485 84Q2588 84 2642 143Q2695 201 2695 316V520Q2695 634 2642 692Q2588 751 2485 751ZM2485 618Q2518 618 2533 595Q2547 572 2547 515V321Q2547 263 2533 240Q2518 217 2485 217Q2452 217 2437 240Q2423 263 2423 321V515Q2423 572 2437 595Q2452 618 2485 618ZM2768 745Q2755 745 2755 732V103Q2755 90 2767 90H2930Q3026 90 3073 132Q3121 173 3121 256Q3121 307 3101 342Q3081 376 3037 397V401Q3089 416 3115 455Q3141 494 3141 554Q3141 652 3091 698Q3041 745 2932 745ZM2903 625H2934Q2964 625 2980 604Q2996 583 2996 544Q2996 506 2979 486Q2963 466 2932 466H2903ZM2903 358H2926Q2950 358 2964 338Q2977 318 2977 280Q2977 244 2964 227Q2951 210 2924 210H2903Z"/></svg>
+    <div><p>Леван Лазаров, дизайнер и&nbsp;фулстак-разработчик</p><span>Рассматриваю предложения</span></div>
+  </header>
+  <section class="tile wide contacts">
+    <p><span>Телеграм</span><a href="https://t.me/lleeeuuuuanchik">@lleeeuuuuanchik</a></p>
+    <p><span>Телефон и WhatsApp</span><a href="tel:+79631798877">+7&nbsp;963&nbsp;179-88-77</a></p>
+    <p><span>Почта</span><a href="mailto:levanlazarov20@gmail.com">levanlazarov20@gmail.com</a></p>
+    <p><span>Гитхаб</span><a href="https://github.com/lleeeuuuuanchik">lleeeuuuuanchik</a></p>
+    <p><span>Город</span>Тбилиси</p>
+  </section>
+  <section class="tile main" style="--bg:#2b4bf2;--fg:#fff"><svg viewBox="26 -661 823 667" aria-hidden="true"><path fill="currentColor" d="M236 6Q133 6 79 -53Q26 -111 26 -225V-429Q26 -544 79 -602Q133 -661 236 -661Q339 -661 393 -602Q446 -544 446 -429V-225Q446 -111 393 -53Q339 6 236 6ZM236 -127Q269 -127 284 -150Q298 -173 298 -230V-424Q298 -482 284 -505Q269 -528 236 -528Q203 -528 188 -505Q174 -482 174 -424V-230Q174 -173 188 -150Q203 -127 236 -127ZM502 0Q488 0 488 -14V-100Q488 -155 504 -196Q520 -236 544 -267Q569 -298 596 -323Q624 -348 649 -372Q673 -396 689 -423Q704 -450 704 -484V-493Q704 -516 696 -528Q688 -539 670 -539Q650 -539 642 -522Q633 -505 636 -471Q638 -457 623 -457H516Q504 -457 502 -471Q496 -559 541 -610Q585 -661 674 -661Q760 -661 804 -619Q849 -576 849 -493Q849 -441 834 -402Q820 -363 796 -334Q773 -305 748 -280Q722 -256 699 -233Q675 -210 661 -184Q646 -158 646 -124H833Q846 -124 846 -110V-14Q846 0 833 0Z"/></svg><p><strong>Фулстак-разработчик в&nbsp;O2</strong>Пятый год, работаю сейчас. Сайты и&nbsp;веб-сервисы: от&nbsp;интерфейса на&nbsp;Nuxt до&nbsp;серверной части на&nbsp;Laravel</p></section>
+  <section class="tile side" style="--bg:#ffc933"><h2>O2 Школа</h2><p><strong>Преподаватель, 2 года</strong>Частная школа программирования</p></section>
+  <section class="tile side" style="--bg:#ffb5d2"><h2>Колледж</h2><p><strong>Преподаватель, 1,5 года</strong>Колледж электроники, Владикавказ</p></section>
+  <section class="tile half" style="--bg:#15161a;--fg:#fff"><span>Фронтенд</span><h2>Nuxt Vue TypeScript</h2><p>JavaScript, Pinia, VueUse, Vite, Tiptap, Tailwind CSS, SCSS, HTML, CSS, GSAP, Three.js, Chart.js, i18n, SSR, Vitest, Playwright</p></section>
+  <section class="tile half" style="--bg:#a6ebc9"><span>Бэкенд</span><h2>PHP Laravel Node.js</h2><p>Filament, Sanctum, REST API, MySQL, PostgreSQL, Redis, Meilisearch, S3, Docker, Nginx, PHPUnit, Codeception, Git</p></section>
+  <section class="wide langs">
+    <p class="tile"><b>Привет</b>Русский, родной</p>
+    <p class="tile" style="--bg:#c8b6ff"><b lang="en">Hello</b>Английский, B1</p>
+    <p class="tile" style="--bg:#ff5a36"><b lang="ka">ᲒᲐᲛᲐᲠᲯᲝᲑᲐ</b>Грузинский, B1</p>
+    <p class="tile" style="--bg:#8ccbff"><b lang="de">Hallo</b>Немецкий, B1</p>
+  </section>
+</div>
+
+<div class="page two">
+  <header class="tile wide title" style="--bg:#c8b6ff"><h2>Проекты</h2><p>в&nbsp;которых участвовал</p></header>
+  <section class="tile work" style="--bg:#1f4d43;--fg:#c9f2d8"><strong>ИИ-сервис</strong><h3>Agents Place</h3><p>Каталог ИИ-агентов и&nbsp;больше 30 моделей в&nbsp;одном окне: тексты, картинки, видео и&nbsp;музыка. <a href="https://agents-place.com/">agents-place.com</a></p><p class="stack">Nuxt 4, Vue 3, Tiptap, Laravel</p><img src="shots/agents-place.jpg" alt=""></section>
+  <section class="tile work" style="--bg:#2b4bf2;--fg:#fff"><strong>ИИ-сервис</strong><h3>Dzyrd</h3><p>Речевая аналитика: расшифровывает звонки колл-центра и&nbsp;оценивает операторов. <a href="https://dzyrd.io/">dzyrd.io</a></p><p class="stack">Nuxt 4, Vue 3, Tailwind CSS, Chart.js</p><img src="shots/dzyrd.jpg" alt=""></section>
+  <section class="tile work" style="--bg:#e8cdb5;--fg:#4a2412"><strong>Интернет-магазин</strong><h3>Оболочка</h3><p>Магазин косметики: каталог, бренды, поиск, корзина, личный кабинет и&nbsp;кешбэк. <a href="https://obolochkastore.ru/">obolochkastore.ru</a></p><p class="stack">Nuxt 3, Vue 3, Pinia, Laravel</p><img src="shots/obolochka.jpg" alt=""></section>
+  <section class="tile work" style="--bg:#ffc933;--fg:#15161a"><strong>Сайт и&nbsp;приложение</strong><h3 class="long">Осетинский календарь</h3><p>Праздники, обычаи, молитвы и&nbsp;фамилии на&nbsp;русском и&nbsp;осетинском. <a href="https://os-calendar.ru/">os-calendar.ru</a></p><p class="stack">Nuxt 3, Vue 3, Pinia, i18n</p><img src="shots/os-calendar.jpg" alt=""></section>
+  <section class="tile wide more">
+    <h2>И ещё</h2>
+    <ul class="rest">
+      <li><a href="https://o2.school/">O2 Школа</a><span class="muted">Школа программирования</span></li>
+      <li><a href="https://serenity.agency/">Serenity</a><span class="muted">Маркетинговое агентство</span></li>
+      <li><a href="http://design-collector.ru/">Дизайн-коллектор</a><span class="muted">Коллекция мирового дизайна</span></li>
+      <li><a href="https://senecapeople.ru/">Seneca</a><span class="muted">Магазин косметики</span></li>
+      <li><a href="https://ngc-clinic.ru/">NGC</a><span class="muted">Клиника репродукции и&nbsp;генетики</span></li>
+      <li><a href="https://mega-clinic.ru/">Клиника МЕГА</a><span class="muted">Многопрофильная клиника</span></li>
+      <li><a href="https://roddom-vld.ru/">Доставляя Счастье</a><span class="muted">Частный роддом</span></li>
+      <li><a href="https://avicennaplusvld.ru/">Avicenna+</a><span class="muted">Диагностика и&nbsp;лечение боли</span></li>
+      <li><a href="https://klinikastatus.ru/">Статус</a><span class="muted">Медицинский центр</span></li>
+      <li><a href="https://agro-erp.ru/">Агро ERP</a><span class="muted">ERP для агробизнеса</span></li>
+      <li><a href="https://odva.pro/">ODVA</a><span class="muted">Цифровое агентство</span></li>
+    </ul>
+  </section>
+</div>
+<script src="langs.js"></script>
+</body>
+</html>

@@ -73,6 +73,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppe
 }
 .button:active, a:active > .button { scale: .95; }
 .button:active::before, a:active > .button::before { clip-path: var(--rest); }
+/* Во время смены страниц Chrome вместо маски берёт её прямоугольные границы, и кнопка становится квадратной */
+:root:active-view-transition .button::before { inset: 0; border-radius: inherit; clip-path: none; transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

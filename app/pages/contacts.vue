@@ -84,6 +84,7 @@ const starters = [
             </a>
           </li>
         </ul>
+        <p class="cv"><a :href="RESUME" download>Скачать резюме</a></p>
         <p class="meta">* Принадлежит компании Meta, она признана экстремистской и&nbsp;запрещена в&nbsp;России</p>
       </section>
 
@@ -149,6 +150,8 @@ main { display: grid; gap: clamp(88px, 11vw, 190px); padding: clamp(24px, 4vw, 7
 .tiles a:focus-visible .channel { transform: scaleY(var(--taller)); }
 @media (hover: none) { .tiles .mouse { display: none; } .tiles .touch { display: inline; } }
 
+.cv { margin: 24px 0; font-size: clamp(18px, 1.6vw, 26px); font-weight: 500; }
+.cv a { text-underline-offset: .25em; }
 .meta { margin-top: 14px; color: var(--muted); font-size: 15px; }
 
 /* Днём панель жёлтая, а когда Леван отдыхает, ночная */
