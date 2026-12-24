@@ -41,7 +41,16 @@ useHead({
   }],
 })
 
-const statement = 'Рисую интерфейс, пишу код и сам довожу проект до запуска. Между макетом и готовым сайтом ничего не теряется.'.split(' ')
+// Предмет стоит перед словом и не отрывается от него при переносе строки
+const statement: { word: string, toy?: string }[] = [
+  { word: 'Рисую' }, { word: 'интерфейс,', toy: 'pencil' }, { word: 'пишу' }, { word: 'код', toy: 'code' },
+  { word: 'и' }, { word: 'сам' }, { word: 'довожу' }, { word: 'проект', toy: 'rocket' }, { word: 'до\u00A0запуска' },
+]
+const skills = [
+  { name: 'Дизайн', about: 'Интерфейсы, сайты и\u00A0магазины от\u00A0идеи до\u00A0готовых макетов', image: 'design', bg: '#ffb5d2' },
+  { name: 'Фронтенд', about: 'Vue и\u00A0Nuxt, анимации, скорость загрузки и\u00A0SEO', image: 'frontend', bg: '#ffc933' },
+  { name: 'Бэкенд', about: 'API, базы данных, админки и\u00A0выкладка на\u00A0сервер', image: 'backend', bg: '#a6ebc9' },
+]
 
 // Палитры первого экрана, переключает клавиша «Л»
 const palettes = [
@@ -181,12 +190,16 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       <section id="about" class="about">
         <h2 class="sr">Обо мне</h2>
         <p class="statement">
-          <template v-for="(word, i) in statement" :key="i"><span>{{ word }}</span>{{ ' ' }}</template>
+          <template v-for="(s, i) in statement" :key="i">
+            <span><img v-if="s.toy" :class="s.toy" :src="`/img/about/${s.toy}.webp`" alt="" width="320" height="320" loading="lazy">{{ s.word }}</span>{{ ' ' }}
+          </template>
         </p>
+        <p class="note">Между макетом и&nbsp;готовым сайтом ничего не&nbsp;теряется</p>
         <dl>
-          <div><dt>Дизайн</dt><dd>Интерфейсы, сайты и&nbsp;магазины от&nbsp;идеи до&nbsp;готовых макетов</dd></div>
-          <div><dt>Фронтенд</dt><dd>Vue и&nbsp;Nuxt, анимации, скорость загрузки и&nbsp;SEO</dd></div>
-          <div><dt>Бэкенд</dt><dd>API, базы данных, админки и&nbsp;выкладка на&nbsp;сервер</dd></div>
+          <div v-for="(s, i) in skills" :key="s.name" :style="{ '--n': i - 1, 'background': s.bg }">
+            <dt><img :src="`/img/about/${s.image}.webp`" alt="" width="720" height="640" loading="lazy">{{ s.name }}</dt>
+            <dd>{{ s.about }}</dd>
+          </div>
         </dl>
       </section>
 
@@ -282,16 +295,37 @@ h1 span { display: block; }
 .about::before, .contact::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }
 
 /* Обо мне */
-.about { position: relative; background: var(--paper); padding: clamp(96px, 14vw, 220px) var(--edge); }
-.statement { font-size: clamp(34px, 5.4vw, 92px); font-weight: 500; line-height: 1.08; letter-spacing: -.03em; max-width: 21em; }
+.about { position: relative; overflow-x: clip; background: var(--paper); padding: clamp(96px, 14vw, 220px) var(--edge); }
+.statement { font: 900 clamp(60px, 10.4vw, 200px) / .88 var(--display); text-transform: uppercase; }
+.statement span { display: inline-block; white-space: nowrap; }
+/* Предмет чуть выше строки и не раздвигает её */
+.statement img { display: inline-block; width: 1em; height: 1em; margin: -.2em .04em -.16em -.04em; vertical-align: baseline; }
+.statement .pencil { width: .72em; object-fit: cover; rotate: 24deg; margin-right: .1em; }
+.statement .code { margin-right: .14em; }
+.statement .rocket { rotate: 18deg; }
+.note { margin: clamp(24px, 3vw, 48px) 0 0 auto; width: fit-content; max-width: 24ch; font-size: clamp(20px, 2vw, 32px); font-weight: 500; line-height: 1.25; }
+/* Карточки лежат веером, при скролле разъезжаются из одной стопки */
+dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(40px, 5vw, 88px) 1.5vw 0; }
+dl > div { position: relative; padding: clamp(20px, 2.2vw, 40px); margin-inline: .5vw; border-radius: 28px; rotate: calc(var(--n) * 4deg); translate: 0 calc(var(--n) * var(--n) * 1.4vw); transition: transform .45s var(--ease); }
+dl > div:nth-child(2) { z-index: 1; }
+dt { font: 900 clamp(56px, 7vw, 128px) / .82 var(--display); text-transform: uppercase; }
+dt img { width: 100%; height: auto; margin-bottom: clamp(12px, 1.6vw, 28px); transition: transform .45s var(--ease); }
+dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.4; }
+@media (hover: hover) {
+  dl > div:hover { z-index: 2; transform: translateY(-16px) rotate(calc(var(--n) * -4deg)); }
+  dl > div:hover img { transform: scale(1.07) rotate(-4deg); }
+}
 @supports (animation-timeline: view()) {
-  .statement { view-timeline: --say block; }
-  .statement span { animation: say linear both; animation-timeline: view(); animation-range: entry 60% cover 38%; }
+  .statement span { animation: say linear both; animation-timeline: view(); animation-range: entry 40% cover 38%; }
+  .statement img { animation: pop linear both; animation-timeline: view(); animation-range: entry 60% cover 34%; }
+  @media (min-width: 761px) {
+    dl { view-timeline: --deal block; }
+    dl > div { animation: deal linear both; animation-timeline: --deal; animation-range: entry 15% cover 42%; }
+  }
 }
 @keyframes say { from { color: #b82c0d; } }
-dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: clamp(56px, 8vw, 120px); }
-dt { font: 900 clamp(40px, 4vw, 64px) / 1 var(--display); text-transform: uppercase; }
-dd { margin-top: 12px; max-width: 30ch; color: var(--muted); }
+@keyframes pop { from { scale: 0; rotate: -120deg; } 70% { scale: 1.15; } }
+@keyframes deal { from { translate: calc(var(--n) * -100%) 0; rotate: calc(var(--n) * 9deg); } }
 
 /* Листы */
 .work { padding: 0 var(--edge); scroll-margin-top: 96px; }
@@ -349,7 +383,11 @@ address a:hover { text-decoration-color: var(--tomato); }
   .top nav { gap: 0; font-size: min(15px, 4.2vw); }
   .top nav a { padding-inline: min(12px, 2.4vw); }
   .contact h2 { font-size: 24vw; white-space: normal; }
-  dl { grid-template-columns: 1fr; }
+  .statement { font-size: 15.2vw; }
+  .note { margin-left: 0; }
+  dl { grid-template-columns: 1fr; margin-inline: 4px; }
+  dl > div { margin: 0 0 -8px; rotate: calc((var(--n) * var(--n) - .5) * 4deg); translate: none; }
+  dt img { width: 72%; margin-inline: auto; }
   .sheet-body { height: auto; min-height: min(620px, calc(100svh - 176px)); align-content: space-between; grid-template-columns: 1fr; padding: 32px 0 0 20px; }
   .sheet-text { padding-right: 20px; }
   .sheet-text p { margin: 20px 0 24px; }
