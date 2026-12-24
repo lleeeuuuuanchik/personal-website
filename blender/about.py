@@ -1,6 +1,6 @@
 """Stills for the "about" block (three card objects and small ones inside the headline) and for the services page.
 Run after pile.py: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/about.py
-Then for each png in blender/out/about and blender/out/services: cwebp -q 84 -alpha_q 90 NAME.png -o public/img/FOLDER/NAME.webp
+Then for each png in blender/out/about: cwebp -q 84 -alpha_q 90 NAME.png -o public/img/about/NAME.webp, for blender/out/services add -resize 480 480
 """
 import sys
 from pathlib import Path
@@ -89,13 +89,14 @@ add(plate('jaw', fillet(jaw, 0.06, 3), 0.13, 0.07), STEEL, wrench)
 add(rounded_box('shaft', (0.42, 0.3, 1.5), 0.12, (0, 0, -0.45)), STEEL, wrench)
 add(rounded_box('sleeve', (0.54, 0.42, 0.98), 0.17, (0, 0, -0.72)), TOMATO, wrench)
 
+# Twice the size of the cards: trimmed to the object they are also the big ones on the first screen, public/img/services/big
 S = OUT + 'services/'
-show({small['rocket']: ((0, 0, 0), (0, 0, 0), 1)}, 480, 480, 2.5, S + 'landing.png')
-show({window: ((-0.1, 0.1, 0.1), (8, 0, -24), 1), cursor: ((0.8, -1.2, -0.55), (0, -10, 14), 0.6)}, 480, 480, 2.75, S + 'company.png')
-show({bag: ((0, 0, 0), (10, 0, -24), 1)}, 480, 480, 2.6, S + 'shop.png')
-show({server: ((0, 0, 0), (16, 0, -28), 1)}, 480, 480, 2.75, S + 'service.png')
-show({bezier: ((0, 0, 0), (10, 0, -20), 1)}, 480, 480, 2.7, S + 'design.png')
-show({wrench: ((0, 0, -0.05), (0, 38, -16), 1)}, 480, 480, 2.8, S + 'fixes.png')
+show({small['rocket']: ((0, 0, 0), (0, 0, 0), 1)}, 960, 960, 2.5, S + 'landing.png')
+show({window: ((-0.1, 0.1, 0.1), (8, 0, -24), 1), cursor: ((0.8, -1.2, -0.55), (0, -10, 14), 0.6)}, 960, 960, 2.75, S + 'company.png')
+show({bag: ((0, 0, 0), (10, 0, -24), 1)}, 960, 960, 2.6, S + 'shop.png')
+show({server: ((0, 0, 0), (16, 0, -28), 1)}, 960, 960, 2.75, S + 'service.png')
+show({bezier: ((0, 0, 0), (10, 0, -20), 1)}, 960, 960, 2.7, S + 'design.png')
+show({wrench: ((0, 0, -0.05), (0, 38, -16), 1)}, 960, 960, 2.8, S + 'fixes.png')
 
 A = OUT + 'about/'
 show({small['pencil']: ((0, 0, 0), (0, 0, 0), 1)}, 320, 320, 2.5, A + 'pencil.png')

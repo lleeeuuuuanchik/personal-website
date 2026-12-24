@@ -16,21 +16,7 @@ const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
 <template>
   <div>
     <div class="follow">
-      <section class="counter" @pointermove="look">
-        <nav aria-label="Все услуги">
-          <NuxtLink v-for="(s, i) in services" :key="s.id" :to="{ hash: `#${s.id}` }" :style="{ '--i': i, '--deep': 1 + i * 5 % 3 }">
-            <img :src="`/img/services/${s.id}.webp`" alt="" width="480" height="480">
-            <span>{{ s.name }}</span>
-          </NuxtLink>
-        </nav>
-        <div class="hero-text">
-          <h1>Услуги</h1>
-          <div class="pitch">
-            <p>Делаю сайты под&nbsp;ключ. Можно прийти с&nbsp;одной идеей, а&nbsp;можно с&nbsp;готовым макетом</p>
-            <a class="button" :href="TELEGRAM" target="_blank" rel="noopener">Обсудить задачу</a>
-          </div>
-        </div>
-      </section>
+      <ServiceWheel />
     </div>
     <main class="arc">
       <ul>
@@ -56,35 +42,6 @@ const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
 </template>
 
 <style scoped>
-.counter { --size: min(33vw, var(--screen) * .36); display: flex; flex-direction: column; overflow: hidden; padding: 84px var(--edge) calc(clamp(32px, 6vw, 96px) + 16px); background: #ffc933; }
-.counter nav { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; }
-/* Предметы падают на прилавок по очереди и стоят волной */
-.counter nav a { display: grid; justify-items: center; gap: 4px; text-decoration: none; translate: calc(var(--x, 0) * var(--deep) * -22px) calc(var(--y, 0) * var(--deep) * -16px + var(--wave)); transition: translate .5s var(--ease); animation: drop .9s calc(var(--i) * .07s + .15s) both; }
-.counter nav a:nth-child(odd) { --wave: -2.4svh; }
-.counter nav a:nth-child(even) { --wave: 2.4svh; }
-.counter img { width: clamp(56px, var(--screen) * .56 - 200px, 15vw); height: auto; max-width: none; transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); }
-.counter nav a:nth-child(3n + 1) img { rotate: 7deg; }
-.counter nav a:nth-child(3n) img { rotate: -6deg; }
-.counter span { padding: 7px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: clamp(12px, 1.25vw, 18px); font-weight: 500; line-height: 1.3; white-space: nowrap; transition: background-color .25s; }
-.counter nav a:hover img { transform: translateY(-14px) scale(1.1) rotate(-8deg); }
-.counter nav a:hover span { background: #2b4bf2; }
-@keyframes drop {
-  from { transform: translateY(-110svh) rotate(-40deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
-  58% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
-  76% { transform: translateY(-34px) rotate(5deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
-}
-.counter .hero-text { display: flex; flex-direction: column-reverse; gap: calc(var(--size) * .1); }
-.pitch { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.counter p { max-width: 24ch; font-size: clamp(18px, 1.9vw, 30px); font-weight: 500; line-height: 1.3; }
-.counter h1 { margin-left: -.02em; font-size: var(--size); line-height: .78; color: #2b4bf2; }
-@media (min-aspect-ratio: 5/4) {
-  .counter { --size: min(25vw, var(--screen) * .42); }
-  .counter .hero-text { flex-direction: row; align-items: flex-end; justify-content: space-between; }
-}
-@media (max-aspect-ratio: 5/4) {
-  .counter nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .counter img { width: min(29vw, var(--screen) * .2 - 40px); }
-}
 main { padding: clamp(24px, 4vw, 72px) var(--edge) calc(clamp(32px, 6vw, 96px) + clamp(72px, 9vw, 160px)); }
 /* Широкая и узкая карточки чередуются */
 ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); }
@@ -110,9 +67,5 @@ ul li:hover .deal img { transform: translateY(-10px) scale(1.06) rotate(-8deg); 
 @keyframes rise { from { translate: 0 45%; rotate: 24deg; } }
 @media (max-width: 860px) {
   ul li:nth-child(n) { grid-column: 1 / -1; min-height: 0; }
-}
-@media (max-width: 760px) {
-  .pitch .button { display: none; }
-  .counter span { padding: 5px 9px; border-radius: 9px; font-size: min(13px, 3.3vw); }
 }
 </style>
