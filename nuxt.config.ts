@@ -2,10 +2,10 @@
 import texts from './texts'
 
 const LANGS = ['en', 'de', 'ka']
-// Адрес сайта берётся из NUXT_PUBLIC_SITE_URL во время сборки, например https://example.ru
-const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+// Полный адрес нужен картинкам для соцсетей, canonical и sitemap. NUXT_PUBLIC_SITE_URL меняет его при переезде
+const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || 'https://lazarov.ru').replace(/\/+$/, '')
 // Nuxt сам перечитывает переменную при сборке страниц, поэтому слэш убираем и в ней
-if (siteUrl) process.env.NUXT_PUBLIC_SITE_URL = siteUrl
+process.env.NUXT_PUBLIC_SITE_URL = siteUrl
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -22,7 +22,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },
-      meta: [{ name: 'theme-color', content: '#ffb5d2' }],
+      meta: [
+        { name: 'theme-color', content: '#ffb5d2' },
+        // Запасная, для 404. Остальным страницам свою ставит usePageSeo
+        { property: 'og:image', content: `${siteUrl}/og.jpg` },
+      ],
       link: [{ rel: 'icon', type: 'image/png', href: '/icon.png' }],
     },
   },
@@ -40,5 +44,12 @@ export default defineNuxtConfig({
       }))
     },
   },
-  nitro: { prerender: { routes: ['/robots.txt', ...(siteUrl ? ['/sitemap.xml'] : [])] } },
+  nitro: {
+    prerender: {
+      routes: ['/robots.txt', '/sitemap.xml'],
+      // Nuxt сам добавляет /work, а по ссылкам находит /work/. Обе версии писались в один файл одновременно,
+      // и иногда под футером оставался хвост «/html>». Собираем только адреса со слэшем, на них ведут все ссылки
+      ignore: [/^\/[^.]*[^/.]$/],
+    },
+  },
 })

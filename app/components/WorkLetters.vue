@@ -70,14 +70,15 @@ onMounted(() => {
       <NuxtLink
         v-for="(s, i) in strips" :key="s.shot" class="strip" :class="{ on: i === active, past: i > active }" tabindex="-1"
         :to="s.own ? $to(`/work/${s.shot}`) : s.project.url" :target="s.own ? undefined : '_blank'"
-        :style="{ '--i': i, '--bg': s.bg, '--fg': s.ink ?? 'var(--ink)', '--long': s.long }"
+        :style="{ '--i': i, '--bg': s.bg, '--fg': s.ink ?? 'var(--ink)', '--long': s.long, '--letters': s.project.name.length }"
         @pointerenter="over(i, $event)" @click.capture="open(i, $event)"
       >
         <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path :d="s.path" /></svg>
+        <span class="label">{{ s.project.name }}</span>
         <span class="site">
           <b>{{ s.project.name }}</b>
           <img
-            :src="`/work/${s.shot}-800.webp`" :srcset="`/work/${s.shot}-400.webp 400w, /work/${s.shot}-800.webp 800w, /work/${s.shot}.webp 1600w`" sizes="(max-aspect-ratio: 1) 50vw, 40vw"
+            :src="`/work/${s.shot}-800.webp`" :srcset="`/work/${s.shot}-400.webp 400w, /work/${s.shot}-800.webp 800w, /work/${s.shot}.webp 1600w`" sizes="(max-aspect-ratio: 1) 60vw, 40vw"
             alt="" width="1280" height="800" :fetchpriority="i ? 'low' : 'high'"
           >
         </span>
@@ -101,9 +102,20 @@ svg { position: absolute; left: 0; top: var(--top); width: var(--unit); height: 
 .on .site { visibility: visible; transform: none; transition: transform .75s .08s cubic-bezier(.2, 1.15, .35, 1), visibility 0s; }
 b { display: block; font: 900 min(var(--unit) * var(--wide) * .9 / (var(--long) * .5), 9cqh) / .86 var(--display); text-transform: uppercase; }
 img { width: 100%; height: auto; margin-top: calc(var(--pad) * .7); border-radius: clamp(8px, .9vw, 16px); box-shadow: 0 .8vw 2.4vw rgb(21 22 26 / .28); }
+.label { display: none; }
+/* На телефоне полосы лежат строками: слово читается сверху вниз, буквам и сайту хватает места.
+   --unit высота закрытой строки, --in отступ содержимого: первая строка заходит под шапку */
 @media (max-aspect-ratio: 1) {
-  .letters { --wide: 6; }
-  /* Полоса высокая и узкая, поэтому сайт показан левым краем */
-  img { height: 34cqh; object-fit: cover; object-position: 0 0; }
+  .letters { --wide: 6; --unit: calc((100cqh - var(--top) - clamp(32px, 6vw, 96px) - 14px) / (var(--closed) + var(--wide))); --pad: var(--edge); --slim: 15cqw; --fat: 28cqw; }
+  .strip { --in: 0px; inset: 0; transform: translateY(calc(var(--top) - var(--in) + var(--unit) * var(--i))); }
+  .strip:first-child { --in: var(--top); }
+  .strip.past { transform: translateY(calc(var(--top) + var(--unit) * (var(--i) + var(--wide) - 1))); }
+  svg { left: var(--pad); top: calc(var(--in) + var(--unit) * .13); width: var(--slim); height: calc(var(--unit) * .74); }
+  .on svg { transform: scale(calc(28 / 15), calc((var(--wide) - .26) / .74)); }
+  .label { position: absolute; left: calc(var(--slim) + var(--pad) * 2); top: calc(var(--in) + var(--unit) * .13); display: block; font: 900 min(var(--unit) * .74 / .7, 11cqw, (100cqw - var(--slim) - var(--pad) * 3) / (var(--letters) * .45)) / calc(var(--unit) * .74) var(--display); text-transform: uppercase; white-space: nowrap; transition: opacity .3s .3s; }
+  .on .label { opacity: 0; transition: opacity .1s; }
+  .site { left: calc(var(--fat) + var(--pad) * 2); top: calc(var(--in) + var(--unit) * .13); width: calc(100cqw - var(--fat) - var(--pad) * 3); transform: translateX(80cqw) rotate(8deg); }
+  b { font-size: min((100cqw - var(--fat) - var(--pad) * 3) / (var(--long) * .5), var(--unit)); white-space: nowrap; }
+  img { height: calc(var(--unit) * (var(--wide) - 1.4)); margin-top: calc(var(--unit) * .14); object-fit: cover; object-position: 0 0; }
 }
 </style>

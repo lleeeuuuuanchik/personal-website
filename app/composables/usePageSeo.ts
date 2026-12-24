@@ -21,7 +21,7 @@ export const serviceSchema = (s: Service, lang: Lang) => ({
 /**
  * Заголовок, описание, картинка для соцсетей, canonical и разметка schema.org.
  * Тексты приходят уже на языке страницы, path всегда без языка.
- * Абсолютные адреса есть, когда задан NUXT_PUBLIC_SITE_URL. Картинки лежат в public/og по адресу страницы.
+ * Картинки лежат в public/og по адресу страницы.
  */
 export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website', schema: object[] = [], crumbs = [[title.split(/ \||, /)[0]!, path]]) {
   const { siteUrl } = useRuntimeConfig().public
@@ -37,9 +37,12 @@ export function usePageSeo(title: string, description: string, path: string, typ
     ogLocale: LANGS[$lang].og,
     ogSiteName: $t('Леван Лазаров'),
     twitterCard: 'summary_large_image',
-    ...(siteUrl && { ogUrl: full(path), ogImage: `${siteUrl}/og${localize(path, $lang).replace(/^\/$/, '')}.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
-  })
-  if (!siteUrl) return
+    ogUrl: full(path),
+    ogImage: `${siteUrl}/og${localize(path, $lang).replace(/^\/$/, '')}.jpg`,
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
+    // Перед стилями: мессенджеры читают только начало страницы, а стили на «Обо мне» весят 27 КБ
+  }, { tagPriority: 20 })
 
   const id = `${siteUrl}/${PERSON['@id']}`
   const graph = [
