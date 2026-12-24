@@ -22,8 +22,26 @@ const palettes = [
   { bg: '#1f4d43', name: '#c9f2d8', text: '#ffffff' },
   { bg: '#ff5a36', name: '#15161a', text: '#15161a' },
 ]
+const vars = (i: number) => {
+  const { bg, name, text } = palettes[i % palettes.length]!
+  return { '--hero-bg': bg, '--hero-name': name, '--hero-text': text }
+}
+/**
+ * Новый цвет расходится кругом от клавиши: поверх экрана ложится его копия в следующей палитре.
+ * Плавно перекрашивать нельзя: на полпути буквы сливаются с фоном и имя моргает
+ */
 const palette = ref(0)
-const colors = computed(() => palettes[palette.value]!)
+const waves = ref<{ palette: number, x: number, y: number }[]>([])
+function repaint(x: number, y: number) {
+  const next = (waves.value.at(-1)?.palette ?? palette.value) + 1
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) palette.value = next
+  else waves.value.push({ palette: next, x, y })
+}
+/** Волна закрыла экран: он сам берёт её цвет, а она и всё, что под ней, больше не нужны */
+function settle(next: number) {
+  palette.value = next
+  waves.value = waves.value.filter(w => w.palette > next)
+}
 
 // Блок бывает выше экрана, поэтому он прилипает нижним краем: для этого нужна его высота
 const more = useTemplateRef('more')
@@ -39,15 +57,18 @@ onMounted(() => {
   <div class="home">
     <HelloIntro />
     <div class="follow">
-      <section class="hero" :style="{ '--hero-bg': colors.bg, '--hero-name': colors.name, '--hero-text': colors.text }">
+      <section class="hero" :style="vars(palette)">
         <div class="hero-text">
           <p class="role">Дизайнер и&nbsp;фулстак-разработчик</p>
-          <h1><span>Леван</span> <span>Лазаров</span></h1>
+          <h1 class="name"><span>Леван</span> <span>Лазаров</span></h1>
         </div>
-        <LazyToyObjects
-          hydrate-on-idle
-          @palette="palette = (palette + 1) % palettes.length"
-        />
+        <div v-for="w in waves" :key="w.palette" class="wave" aria-hidden="true" :style="{ ...vars(w.palette), '--at': `${w.x}px ${w.y}px` }" @animationend="settle(w.palette)">
+          <div class="hero-text">
+            <p class="role">Дизайнер и&nbsp;фулстак-разработчик</p>
+            <p class="name"><span>Леван</span> <span>Лазаров</span></p>
+          </div>
+        </div>
+        <LazyToyObjects hydrate-on-idle @palette="repaint" />
       </section>
     </div>
 
@@ -87,12 +108,16 @@ onMounted(() => {
 main { position: relative; background: var(--paper); }
 /* Запас высотой с футер: последний блок стоит на месте, пока его накрывает футер */
 main::after { content: ''; display: block; height: var(--foot); }
-.hero { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; user-select: none; background: var(--hero-bg); color: var(--hero-text); transition: background-color .6s var(--ease), color .6s var(--ease); }
+.hero, .wave { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; user-select: none; background: var(--hero-bg); color: var(--hero-text); }
+.wave { position: absolute; inset: 0; animation: wave .8s cubic-bezier(.4, 0, .2, 1) both; }
+/* Буквы копии сразу на своих местах, даже после перехода с другой страницы */
+.wave .hero-text > * { animation: none !important; }
+@keyframes wave { from { clip-path: circle(0 at var(--at)); } to { clip-path: circle(150% at var(--at)); } }
 .hero-text { --size: min(30vw, 44svh, (100svh - 96px - clamp(32px, 6vw, 96px)) / 1.8); padding: 0 var(--edge) calc(clamp(32px, 6vw, 96px) + 16px); }
 /* Кегль считается от имени: строка ровно в ширину «Леван», на телефоне в ширину «Лазаров» */
 .role { width: max-content; font: 900 calc(var(--size) * var(--role, .1715)) / .9 var(--display); text-transform: uppercase; margin-bottom: calc(var(--size) * .06); }
-h1 { font-size: var(--size); line-height: .78; letter-spacing: -.01em; margin-left: -.02em; color: var(--hero-name); transition: color .6s var(--ease); }
-h1 span { display: block; }
+.name { font: 900 var(--size) / .78 var(--display); text-transform: uppercase; letter-spacing: -.01em; margin-left: -.02em; color: var(--hero-name); }
+.name span { display: block; }
 /* Дуга: следующий блок выпукло заходит на предыдущий */
 .about { --arc: clamp(32px, 6vw, 96px); }
 .about::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }

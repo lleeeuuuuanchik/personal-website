@@ -4,7 +4,7 @@ import {
   type Mesh, type MeshStandardMaterial, type Object3D,
 } from 'three'
 
-const emit = defineEmits<{ palette: [] }>()
+const emit = defineEmits<{ palette: [x: number, y: number] }>()
 
 type ToyName = keyof typeof TOYS
 interface Body {
@@ -168,7 +168,8 @@ async function start() {
       for (const material of wired) material.wireframe = !material.wireframe
     },
     keycap: () => {
-      emit('palette')
+      const box = host.getBoundingClientRect()
+      emit('palette', pressed.x - box.left, pressed.y - box.top)
       clack()
       burst()
     },
