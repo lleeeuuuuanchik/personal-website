@@ -48,7 +48,7 @@ function reveal(e: FocusEvent) {
             <div class="info">
               <p class="kind">{{ p.kind }}</p>
               <p>{{ p.about }}</p>
-              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`${$t('Смотреть проект')} ${p.name}`"><span class="button">{{ $t('Смотреть проект') }}</span></NuxtLink>
+              <NuxtLink class="open" :to="$to(`/work/${p.shot}`)" :aria-label="`${$t('Смотреть проект')} ${p.name}`"><span class="button">{{ $t('Смотреть проект') }}</span></NuxtLink>
             </div>
           </article>
         </div>
@@ -114,7 +114,8 @@ h3 span { display: inline-block; }
     .ride { --low: 0px; --run: calc(var(--pane) * var(--gaps)); --hold: calc(var(--side) + 12svh); view-timeline: --ride block; height: calc(100lvh + var(--run) * var(--pace) + var(--hold)); }
     .stage { position: sticky; top: 0; min-height: 0; }
     .strip { overflow: clip; }
-    .track, h3 span, .window, .phone, .phone img { animation: linear both; animation-timeline: --ride; }
+    /* Не сокращать до animation: linear both: без имени минификатор превращает это в none */
+    .track, h3 span, .window, .phone, .phone img { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --ride; }
     /* --hold: последняя панель немного стоит, прежде чем её накроет следующий блок */
     .track { animation-name: ride; animation-range: contain 0% contain calc(100% - var(--hold)); will-change: transform; }
     /* Панель живёт от предыдущей остановки до следующей, посередине всё стоит на своих местах */
