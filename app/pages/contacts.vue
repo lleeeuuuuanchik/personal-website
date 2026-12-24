@@ -8,6 +8,7 @@ usePageSeo(
 )
 
 const { copied, copy } = usePhone()
+const { reachGoal } = useMetrika()
 const flipped = ref(false)
 function flip() {
   flipped.value = !flipped.value
@@ -39,7 +40,7 @@ const starters = [
   { text: 'Привет! Есть идея, нужен сайт', bg: '#2b4bf2', ink: '#fff' },
   { text: 'Привет! Макет готов, надо сделать по нему сайт', bg: '#ffc933' },
   { text: 'Привет! Сайт уже есть, хочу его доработать', bg: '#a6ebc9' },
-  { text: 'Привет! Просто хочу спросить', bg: '#ffb5d2' },
+  { text: 'Привет! Просто хочу спросить', order: false, bg: '#ffb5d2' },
 ]
 </script>
 
@@ -50,14 +51,16 @@ const starters = [
         <h1>Контакты</h1>
         <div class="table">
           <button class="card" type="button" :class="{ flipped }" :aria-pressed="flipped" aria-label="Визитка, перевернуть" @click="flip">
-            <span class="side front">
-              <span class="name">Леван Лазаров</span>
-              <span class="role">Дизайнер и&nbsp;фулстак-разработчик</span>
-              <span class="ways"><span>@lleeeuuuuanchik</span><span>+7&nbsp;963&nbsp;179-88-77</span></span>
-            </span>
-            <span class="side reverse">
-              <img src="/img/qr.svg" alt="QR-код с моим Телеграмом" width="250" height="250">
-              <span class="scan">Наведите камеру, откроется Телеграм</span>
+            <span class="turn">
+              <span class="side front">
+                <span class="name">Леван Лазаров</span>
+                <span class="role">Дизайнер и&nbsp;фулстак-разработчик</span>
+                <span class="ways"><span>@lleeeuuuuanchik</span><span>+7&nbsp;963&nbsp;179-88-77</span></span>
+              </span>
+              <span class="side reverse">
+                <img src="/img/qr.svg" alt="QR-код с моим Телеграмом" width="250" height="250">
+                <span class="scan">Наведите камеру, откроется Телеграм</span>
+              </span>
             </span>
           </button>
           <img class="toy chat" data-toy="chat" src="/img/services/small/chat.webp" alt="" width="320" height="320">
@@ -100,7 +103,7 @@ const starters = [
         <p>Выберите сообщение, оно откроется в&nbsp;Телеграме. Останется отправить</p>
         <ul>
           <li v-for="s in starters" :key="s.text">
-            <a :href="`${TELEGRAM}?text=${encodeURIComponent(s.text)}`" target="_blank" rel="noopener" :style="{ '--bg': s.bg, '--fg': s.ink ?? 'var(--ink)' }">{{ s.text }}</a>
+            <a :href="`${TELEGRAM}?text=${encodeURIComponent(s.text)}`" target="_blank" rel="noopener" :style="{ '--bg': s.bg, '--fg': s.ink ?? 'var(--ink)' }" @click="s.order !== false && reachGoal('discuss_click', { service_type: 'none', button_location: 'contacts_starter' })">{{ s.text }}</a>
           </li>
         </ul>
       </section>
@@ -113,8 +116,10 @@ const starters = [
 .hello { --size: min((100vw - 2 * var(--edge)) / 3.74, var(--screen) * .44); display: grid; grid-template: auto minmax(0, 1fr) / 1fr auto 1fr; column-gap: 24px; padding: 92px var(--edge) calc(clamp(32px, 6vw, 96px) + 20px); overflow: hidden; background: #ff5a36; }
 h1 { grid-column: 1 / -1; justify-self: center; font-size: var(--size); line-height: .78; white-space: nowrap; animation: rise .8s var(--ease) both; }
 .table { --w: min(47vw, var(--screen) * .8); position: relative; grid-column: 2; align-self: end; width: var(--w); perspective: 1500px; }
-.card { position: relative; display: block; width: 100%; aspect-ratio: 1.68; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transform-style: preserve-3d; transform: rotate(-4deg) rotateX(calc(var(--y, 0) * -18deg)) rotateY(calc(var(--x, 0) * 26deg + var(--flip, 0deg))); transition: transform .8s cubic-bezier(.3, 1.2, .4, 1); animation: deal .9s .15s cubic-bezier(.3, 1.2, .4, 1) backwards; }
-.card.flipped { --flip: 180deg; }
+.card { position: relative; display: block; width: 100%; aspect-ratio: 1.68; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transform-style: preserve-3d; transform: rotate(-4deg) rotateX(calc(var(--y, 0) * -18deg)) rotateY(calc(var(--x, 0) * 26deg)); transition: transform .4s var(--ease); animation: deal .9s .15s cubic-bezier(.3, 1.2, .4, 1) backwards; }
+/* Переворот отдельным слоем: наклон за мышью меняет transform визитки и сбивал бы его на полпути */
+.turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, 1.2, .4, 1); }
+.flipped .turn { transform: rotateY(180deg); }
 .side { position: absolute; inset: 0; display: flex; border-radius: calc(var(--w) * .04); background: #fff; box-shadow: 0 1.6vw 4vw rgb(21 22 26 / .28); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .front { flex-direction: column; padding: calc(var(--w) * .055); }
 .name { font: 900 calc(var(--w) * .185) / .8 var(--display); text-transform: uppercase; }
@@ -123,14 +128,16 @@ h1 { grid-column: 1 / -1; justify-self: center; font-size: var(--size); line-hei
 .reverse { align-items: center; gap: calc(var(--w) * .06); padding: calc(var(--w) * .06); background: #ffc933; transform: rotateY(180deg); }
 .reverse img { flex: none; width: auto; height: 100%; }
 .scan { font: 900 calc(var(--w) * .088) / .88 var(--display); text-transform: uppercase; }
-.toy { position: absolute; width: 23%; height: auto; }
+/* Вырастают, когда модели готовы и карточка почти легла */
+.toy { position: absolute; width: 23%; height: auto; animation: grow .7s .3s cubic-bezier(.3, 1.7, .5, 1) backwards; }
 .chat { left: -15%; top: -14%; rotate: -10deg; }
-.key { right: -7%; bottom: -7%; width: 21%; rotate: 12deg; }
+.key { right: -7%; bottom: -7%; width: 21%; rotate: 12deg; animation-delay: .45s; }
 .hello > p { position: relative; grid-area: 2 / 1; align-self: end; max-width: 14ch; font-size: clamp(17px, 1.6vw, 26px); font-weight: 500; line-height: 1.3; }
 .code { white-space: nowrap; }
 .hello .button { grid-area: 2 / 3; place-self: end; }
 /* Без прозрачности: иначе браузер считает заголовок показанным только после анимации */
 @keyframes rise { from { transform: translateY(24%); } }
+@keyframes grow { from { scale: 0; } }
 @keyframes deal { from { transform: translateY(80svh) rotate(24deg) rotateY(-120deg); } }
 
 main { display: grid; gap: clamp(88px, 11vw, 190px); padding: clamp(24px, 4vw, 72px) var(--edge) calc(clamp(32px, 6vw, 96px) + clamp(72px, 9vw, 160px)); }

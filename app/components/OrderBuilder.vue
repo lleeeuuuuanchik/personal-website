@@ -24,12 +24,24 @@ const link = computed(() => {
   ].filter(Boolean).join('\n')
   return `${TELEGRAM}?text=${encodeURIComponent(text)}`
 })
+
+const { reachGoal, estimateStart } = useMetrika()
+function change() {
+  clack()
+  estimateStart()
+}
+const sent = () => reachGoal('estimate_telegram', {
+  service_type: current.value.id,
+  estimated_price: current.value.from ?? 'on_request',
+  screens_count: screens.value,
+  selected_features: Object.keys(INSIDE).filter(o => inside.value.includes(o)).join(', ') || 'none',
+})
 </script>
 
 <template>
   <section class="order">
     <h2>Прикинем заказ</h2>
-    <form class="panel" :style="{ '--panel': current.bg, '--on-panel': current.ink ?? 'var(--ink)' }" @submit.prevent @change="clack">
+    <form class="panel" :style="{ '--panel': current.bg, '--on-panel': current.ink ?? 'var(--ink)' }" @submit.prevent @change="change">
       <fieldset class="kinds">
         <legend class="sr">Что делаем</legend>
         <label v-for="s in services" :key="s.id">
@@ -63,7 +75,7 @@ const link = computed(() => {
         </div>
         <p class="price" aria-live="polite">{{ price(current.from) }}</p>
         <p v-if="current.from">Точную сумму назову после разговора</p>
-        <a class="button" :href="link" target="_blank" rel="noopener">Отправить в&nbsp;Телеграм</a>
+        <a class="button" :href="link" target="_blank" rel="noopener" @click="sent">Отправить в&nbsp;Телеграм</a>
       </div>
     </form>
   </section>

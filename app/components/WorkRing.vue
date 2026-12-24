@@ -6,6 +6,7 @@ const COLORS = [['#ff5a36', '#15161a'], ['#2b4bf2', '#fff'], ['#ffc933', '#15161
 const STEP = 360 / projects.length
 const cards = projects.map((p, i) => ({ ...p, vars: { '--at': `${i * STEP}deg`, '--bg': COLORS[i % COLORS.length]![0], '--fg': COLORS[i % COLORS.length]![1] } }))
 
+const { outbound } = useMetrika()
 const scene = useTemplateRef('scene')
 const ring = useTemplateRef('ring')
 /** Кто сейчас спереди */
@@ -33,6 +34,7 @@ function open(i: number, e: MouseEvent) {
   // Протащили, а не нажали. Боковая карточка сначала выезжает вперёд
   if (grab?.moved || i !== front.value) e.preventDefault()
   if (!grab?.moved) goal.value = i
+  if (!e.defaultPrevented) outbound(cards[i]!, 'home_ring')
 }
 function pick(i: number) {
   clearTimeout(wait)
@@ -141,7 +143,7 @@ onMounted(() => {
       <li v-for="(p, i) in cards" :key="p.url">
         <a
           :href="p.url" target="_blank" rel="noopener" :class="{ on: i === (goal ?? front) }" :style="p.vars"
-          @pointerenter="$event.pointerType === 'mouse' && aim(i)" @focus="focus(i, $event)" @blur="held = false"
+          @pointerenter="$event.pointerType === 'mouse' && aim(i)" @focus="focus(i, $event)" @blur="held = false" @click="outbound(p, 'home_list')"
         >{{ p.name }}<span class="sr">, {{ p.about }}</span></a>
       </li>
     </ul>
