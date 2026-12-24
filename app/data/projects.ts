@@ -119,3 +119,16 @@ export const projects: Project[] = [
   { name: 'Агро ERP', url: 'https://agro-erp.ru/', shot: 'agro-erp', about: 'ERP для агробизнеса' },
   { name: 'ODVA', url: 'https://odva.pro/', shot: 'odva', about: 'Цифровое агентство' },
 ]
+
+/** Все проекты в порядке страницы /work: каждая третья плитка широкая, туда встают большие проекты */
+export const everything: Project[] = ['agents-place', 'ngc', 'seneca', 'obolochka', 'mega', 'o2-school', 'dzyrd', 'roddom', 'agro-erp', 'os-calendar', 'design-collector', 'serenity', 'odva', 'avicenna', 'status']
+  .map(shot => [...featured, ...projects].find(p => p.shot === shot)!)
+
+/** Проекты по темам, shots это поле shot */
+export const topics = [
+  { name: 'Медицина', bg: '#8ccbff', shots: ['ngc', 'mega', 'roddom', 'avicenna', 'status'] },
+  { name: 'Культура и учёба', bg: '#ffc933', shots: ['o2-school', 'os-calendar', 'design-collector'] },
+  { name: 'Магазины', bg: '#ffb5d2', shots: ['obolochka', 'seneca'] },
+  { name: 'ИИ-сервисы', bg: '#a6ebc9', shots: ['agents-place', 'dzyrd'] },
+  { name: 'Бизнес', bg: '#c8b6ff', shots: ['agro-erp', 'serenity', 'odva'] },
+]

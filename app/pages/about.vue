@@ -7,6 +7,7 @@ usePageSeo(
   [{ '@type': 'ProfilePage', 'mainEntity': PERSON }],
 )
 
+const { reachGoal } = useMetrika()
 const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Анимации', 'Скорость']
 </script>
 
@@ -31,7 +32,7 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
         <h1><span>Привет,</span> <span>я&nbsp;Леван</span></h1>
         <p>Дизайнер и&nbsp;фулстак-разработчик. Делаю сайты, которые хочется потрогать</p>
         <div class="act">
-          <a class="button" :href="TELEGRAM" target="_blank" rel="noopener">Написать мне</a>
+          <a class="button" :href="TELEGRAM" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: 'none', button_location: 'about_hero' })">Написать мне</a>
           <a :href="RESUME" download>Скачать резюме</a>
         </div>
       </section>
@@ -41,7 +42,7 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
       <section>
         <h2>С&nbsp;кем работал</h2>
         <ClientFolders />
-        <NuxtLink class="button" to="/#work">Смотреть проекты</NuxtLink>
+        <NuxtLink class="button" to="/work">Смотреть проекты</NuxtLink>
       </section>
       <MyResume />
     </main>

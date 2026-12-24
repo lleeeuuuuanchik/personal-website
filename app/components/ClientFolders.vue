@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import { featured, projects, type Project } from '~/data/projects'
+import { everything, featured, topics, type Project } from '~/data/projects'
 
-const all: Project[] = [...featured, ...projects]
-// Названия как в data/projects.ts
-const folders = [
-  { name: 'Медицина', bg: '#8ccbff', names: ['NGC', 'Клиника МЕГА', 'Доставляя Счастье', 'Avicenna+', 'Статус'] },
-  { name: 'Культура и учёба', bg: '#ffc933', names: ['O2 Школа', 'Осетинский календарь', 'Дизайн-коллектор'] },
-  { name: 'Магазины', bg: '#ffb5d2', names: ['Оболочка', 'Seneca'] },
-  { name: 'ИИ-сервисы', bg: '#a6ebc9', names: ['Agents Place', 'Dzyrd'] },
-  { name: 'Бизнес', bg: '#c8b6ff', names: ['Агро ERP', 'Serenity', 'ODVA'] },
-].map(f => ({ ...f, items: f.names.map(n => all.find(p => p.name === n)!) }))
+const folders = topics.map(f => ({ ...f, items: f.shots.map(s => everything.find(p => p.shot === s)!) }))
 
+const { outbound } = useMetrika()
 const page = (p: Project) => featured.some(f => f.url === p.url) ? `/work/${p.shot}` : null
 </script>
 
@@ -28,7 +21,7 @@ const page = (p: Project) => featured.some(f => f.url === p.url) ? `/work/${p.sh
         <p>
           <template v-for="p in f.items" :key="p.url">
             <NuxtLink v-if="page(p)" :to="page(p)!">{{ p.name }}</NuxtLink>
-            <a v-else :href="p.url" target="_blank" rel="noopener">{{ p.name }}</a>
+            <a v-else :href="p.url" target="_blank" rel="noopener" @click="outbound(p, 'about_folders')">{{ p.name }}</a>
           </template>
         </p>
       </div>

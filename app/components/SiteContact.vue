@@ -9,6 +9,7 @@ onMounted(() => {
 })
 
 const { copied, copy } = usePhone()
+const { reachGoal } = useMetrika()
 </script>
 
 <template>
@@ -16,7 +17,7 @@ const { copied, copy } = usePhone()
     <!-- Готовим за полтора экрана до футера, чтобы падение началось сразу -->
     <LazyToyPile :hydrate-on-visible="{ rootMargin: '150% 0px' }" />
     <h2>
-      <a :href="TELEGRAM" target="_blank" rel="noopener" aria-label="Напишите мне в Телеграм">
+      <a :href="TELEGRAM" target="_blank" rel="noopener" aria-label="Напишите мне в Телеграм" @click="reachGoal('discuss_click', { service_type: 'none', button_location: 'footer' })">
         <!-- На буквах лежат предметы: data-solid для ToyPile -->
         <span v-for="word in ['Напишите', 'мне']" :key="word" class="word" aria-hidden="true"><span v-for="(letter, i) in word" :key="i" class="letter" data-solid><span>{{ letter }}</span></span></span>
       </a>
@@ -27,7 +28,7 @@ const { copied, copy } = usePhone()
       <a :href="`tel:${PHONE}`" class="phone" @click="copy">+7 963 179-88-77<span class="done" :class="{ on: copied }" role="status">{{ copied ? 'Скопировано' : '' }}</span></a>
     </address>
     <nav aria-label="Разделы внизу страницы">
-      <NuxtLink to="/#work">Проекты</NuxtLink>
+      <NuxtLink to="/work">Проекты</NuxtLink>
       <NuxtLink to="/services">Услуги</NuxtLink>
       <NuxtLink to="/about">Обо мне</NuxtLink>
       <NuxtLink to="/contacts">Контакты</NuxtLink>

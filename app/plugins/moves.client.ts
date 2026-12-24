@@ -12,6 +12,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   // Номер записи в истории меняется до перехода только у кнопок «Назад» и «Вперёд»
   const place = () => window.history.state?.position as number | undefined
   let position = place()
+  /** Страницы, на которых лежат карточки проектов */
+  const cards = (path: string) => /^\/($|work\/?$|services\/.)/.test(path)
   router.afterEach(() => { position = place() })
 
   router.beforeEach(async (to, from) => {
@@ -21,8 +23,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     root.classList.add('greeted')
     const slug = (path: string) => path.match(/^\/work\/([^/]+)/)?.[1] ?? null
     const [next, was] = [slug(to.path), slug(from.path)]
-    // Вперёд летит карточка проекта, назад на главную складывается та же карточка
-    flying.value = !popped ? next : to.path === '/' ? was : from.path === '/' ? next : null
+    // Вперёд летит карточка проекта, назад она складывается туда, где лежала
+    flying.value = !popped ? next : cards(to.path) ? was : cards(from.path) ? next : null
     landing.saved = null
     root.dataset.move = flying.value ? 'card' : 'page'
     delete root.dataset.arrived

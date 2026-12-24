@@ -12,8 +12,9 @@ const similar = services.filter(s => s.examples.includes(slug))
 
 usePageSeo(`${project.title} | Леван Лазаров`, project.lead, `/work/${slug}`, 'website', [
   { '@type': 'CreativeWork', 'name': project.name, 'description': project.lead, 'url': project.url, 'keywords': project.stack.join(', '), 'contributor': PERSON },
-], [[project.name, `/work/${slug}`]])
+], [['Проекты', '/work'], [project.name, `/work/${slug}`]])
 
+const { outbound } = useMetrika()
 const flying = useFlying()
 const name = (shot: string, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
 </script>
@@ -35,7 +36,7 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
           <img v-for="toy in project.toys" :key="toy" class="toy" :data-toy="toy" :src="`/img/services/small/${toy}.webp`" alt="" width="320" height="320">
         </div>
         <p class="lead">{{ project.lead }}</p>
-        <a class="button" :href="project.url" target="_blank" rel="noopener">Открыть сайт</a>
+        <a class="button" :href="project.url" target="_blank" rel="noopener" @click="outbound(project, 'case_hero')">Открыть сайт</a>
         <LazyToyScene :src="`/models/work/${slug}.glb`" />
       </section>
     </div>

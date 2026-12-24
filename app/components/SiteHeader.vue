@@ -59,7 +59,7 @@ onMounted(() => {
       @click="home" @pointerenter="face" @focus="keyFocus" @pointerleave="spin" @blur="spin"
     ><img ref="strip" src="~/assets/logo.webp" alt="" width="4032" height="56"></NuxtLink>
     <nav aria-label="Основная">
-      <NuxtLink to="/#work">Проекты</NuxtLink>
+      <NuxtLink to="/work">Проекты</NuxtLink>
       <NuxtLink to="/services">Услуги</NuxtLink>
       <NuxtLink to="/about">Обо мне</NuxtLink>
       <NuxtLink class="button cta" to="/contacts">Контакты</NuxtLink>

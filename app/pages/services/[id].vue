@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { featured, projects } from '~/data/projects'
+import { everything } from '~/data/projects'
 import { services } from '~/data/services'
 
 const index = services.findIndex(s => s.id === useRoute().params.id)
@@ -10,14 +10,9 @@ const others = services.filter(s => s !== service)
 
 usePageSeo(`${service.title} | Леван Лазаров`, service.description, `/services/${service.id}`, 'website', [serviceSchema(service)], [['Услуги', '/services'], [service.name, `/services/${service.id}`]])
 
+const { reachGoal } = useMetrika()
 const link = `${TELEGRAM}?text=${encodeURIComponent(`Привет! Хочу обсудить: ${service.name.toLowerCase()}.`)}`
-// У остальных проектов своего цвета нет
-const PAPERS = ['#8ccbff', '#ffb5d2', '#a6ebc9']
-const examples = service.examples.map((shot, i) => {
-  const own = featured.find(p => p.shot === shot)
-  const project = own ?? projects.find(p => p.shot === shot)!
-  return { bg: PAPERS[i % PAPERS.length]!, ink: 'var(--ink)', ...project, long: Math.max(...project.name.split(' ').map(w => w.length)), own: !!own, to: own ? `/work/${shot}` : project.url, target: own ? undefined : '_blank', host: new URL(project.url).hostname }
-})
+const examples = service.examples.map(shot => everything.find(p => p.shot === shot)!)
 
 // Белый на странице не выделяется, поэтому у белой услуги вместо него цвет круга
 const light = service.bg === '#ffffff'
@@ -41,7 +36,7 @@ function toggle(i: number) {
           <p class="tag"><span><template v-if="service.from">от <b>{{ service.from.toLocaleString('ru-RU') }}&nbsp;₽</b></template><template v-else>цена после разговора</template></span></p>
         </div>
         <p class="lead">{{ service.lead }}</p>
-        <a class="button" :href="link" target="_blank" rel="noopener">Обсудить задачу</a>
+        <a class="button" :href="link" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: service.id, button_location: 'service_hero' })">Обсудить задачу</a>
         <LazyToyScene :src="`/models/services/${service.id}.glb`" />
       </section>
     </div>
@@ -60,18 +55,7 @@ function toggle(i: number) {
       </section>
       <section v-if="examples.length">
         <h2>Уже делал</h2>
-        <ul class="works">
-          <li v-for="e in examples" :key="e.name" :style="{ '--bg': e.bg, '--fg': e.ink, '--long': e.long }">
-            <NuxtLink :to="e.to" :target="e.target">
-              <div>
-                <h3>{{ e.name }}</h3>
-                <p>{{ e.about }}</p>
-                <span class="go">{{ e.own ? 'Смотреть проект' : 'Открыть сайт' }}</span>
-              </div>
-              <img :src="`/work/${e.shot}-800.webp`" :srcset="`/work/${e.shot}-800.webp 800w, /work/${e.shot}.webp 1600w`" sizes="(max-width: 760px) 92vw, 54vw" alt="" width="1280" height="800" loading="lazy">
-            </NuxtLink>
-          </li>
-        </ul>
+        <WorkTiles :projects="examples" />
       </section>
       <section>
         <h2>Спрашивают</h2>
@@ -148,25 +132,6 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
   }
 }
 @keyframes hang { from { transform: translateY(45%) rotate(14deg); } }
-/* Плитки в цветах проектов: первая во всю ширину, сайт выглядывает из-за края и под курсором выезжает */
-.works { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, .9vw, 16px); }
-.works li { container-type: inline-size; }
-.works li:first-child, .works li:last-child:nth-child(2) { grid-column: 1 / -1; }
-.works a { --pad: clamp(22px, 2.8vw, 52px); display: grid; align-content: space-between; gap: clamp(28px, 3vw, 52px); height: 100%; padding: var(--pad) var(--pad) 0; border-radius: clamp(28px, 3.4vw, 60px); background: var(--bg); color: var(--fg); text-decoration: none; overflow: hidden; }
-/* Буква этого шрифта занимает около .44 своей высоты */
-.works h3 { font-size: min(clamp(64px, 10vw, 190px), (100cqw - 2 * var(--pad)) / (var(--long) * .46)); }
-.works p { margin-top: clamp(12px, 1.2vw, 22px); max-width: 30ch; font-size: clamp(17px, 1.4vw, 24px); font-weight: 500; line-height: 1.35; }
-.go { display: inline-block; margin-top: clamp(16px, 1.6vw, 28px); padding: 12px 22px; border-radius: 26px; background: var(--fg); color: var(--bg); font-weight: 500; line-height: 1.3; }
-.works img { width: 100%; height: auto; margin-bottom: -14%; border-radius: clamp(10px, 1vw, 18px); box-shadow: 0 1vw 3vw rgb(21 22 26 / .25); rotate: -3deg; translate: 0 6%; transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1), translate .5s cubic-bezier(.3, 1.6, .5, 1); }
-.works a:hover img, .works a:focus-visible img { rotate: 0deg; translate: 0 0; }
-@container (min-width: 700px) {
-  .works li:first-child a, .works li:last-child:nth-child(2) a { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-content: normal; padding-right: 0; }
-  .works li:first-child a > div, .works li:last-child:nth-child(2) a > div { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: var(--pad); }
-  .works li:first-child h3, .works li:last-child:nth-child(2) h3 { font-size: min(clamp(64px, 11vw, 210px), (45cqw - 1.5 * var(--pad)) / (var(--long) * .46)); }
-  .works li:first-child .go, .works li:last-child:nth-child(2) .go { margin-top: auto; }
-  .works li:first-child p, .works li:last-child:nth-child(2) p { margin-bottom: clamp(20px, 2vw, 36px); }
-  .works li:first-child img, .works li:last-child:nth-child(2) img { width: 108%; max-width: none; height: calc(100% + 48px); margin-bottom: -8%; object-fit: cover; object-position: 0 0; }
-}
 /* Вопрос раскрывается вместе с цветом, высоту ведёт строка сетки */
 .faq { display: grid; gap: 10px; }
 .ask { --move: .55s cubic-bezier(.3, 1.25, .4, 1); border-radius: clamp(22px, 2.2vw, 36px); background: #fff; transition: background-color .35s, color .35s; }
@@ -200,7 +165,6 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
   article img { position: absolute; right: 8px; top: -26px; width: 116px; margin: 0; }
   article h3 { padding-right: 104px; font-size: clamp(38px, 11vw, 44px); }
   article p { min-height: 0; }
-  .works { grid-template-columns: minmax(0, 1fr); }
   .next img { top: auto; bottom: -8%; width: 42vw; }
 }
 @media (max-aspect-ratio: 1) {
