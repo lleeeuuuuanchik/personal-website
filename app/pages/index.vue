@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { featured, projects } from '~/data/projects'
+import { projects } from '~/data/projects'
 
 const title = 'Леван Лазаров — дизайнер и фулстак-разработчик'
 const description = 'Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. 15 проектов: клиники, магазины, ИИ-сервисы.'
@@ -26,10 +26,6 @@ const palettes = [
 ]
 const palette = ref(0)
 const colors = computed(() => palettes[palette.value]!)
-
-// Проект, который сейчас раскрывается в страницу
-const flying = useFlying()
-const name = (shot: string | undefined, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
 
 // Список выше экрана, поэтому он прилипает нижним краем: для этого нужна его высота
 const more = useTemplateRef('more')
@@ -123,26 +119,10 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 
       <section id="work" class="work">
         <h2>Проекты</h2>
-        <article
-          v-for="(p, i) in featured" :key="p.url" class="sheet"
-          :style="{ '--bg': p.bg, '--fg': p.ink, '--i': i }"
-        >
-          <p class="tab">{{ p.kind }}</p>
-          <div class="sheet-body" :style="name(p.shot, 'sheet')">
-            <div class="sheet-text">
-              <h3 :style="name(p.shot, 'title')">{{ p.name }}</h3>
-              <p>{{ p.about }}</p>
-              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`Смотреть проект ${p.name}`"><span class="button">Смотреть проект</span></NuxtLink>
-            </div>
-            <img
-              :src="`/work/${p.shot}.webp`" :srcset="`/work/${p.shot}-800.webp 800w, /work/${p.shot}.webp 1600w`"
-              sizes="(max-width: 760px) 92vw, 57vw" :alt="`Главная страница сайта «${p.name}»`" width="1280" height="800" loading="lazy" :style="name(p.shot, 'shot')"
-            >
-          </div>
-        </article>
+        <WorkRide />
       </section>
 
-      <section ref="more" class="more" :style="{ '--tall': `${tall}px` }" @pointermove="move" @pointerleave="hovered = -1">
+      <section ref="more" class="more arc" :style="{ '--tall': `${tall}px` }" @pointermove="move" @pointerleave="hovered = -1">
         <h2>Это не всё</h2>
         <ul>
           <li v-for="(p, i) in projects" :key="p.url">
@@ -215,23 +195,12 @@ dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); lin
 @keyframes pop { from { scale: 0; rotate: -120deg; } 70% { scale: 1.15; } }
 @keyframes deal { from { translate: calc(var(--n) * -100%) 0; rotate: calc(var(--n) * 9deg); } }
 
-/* Листы */
-.work { padding: 0 var(--edge); scroll-margin-top: 96px; }
-.work > h2, .more > h2 { font-size: clamp(72px, 13vw, 220px); margin-bottom: clamp(32px, 4vw, 64px); }
-/* Отступ снизу дополняет top, поэтому стопка уезжает целиком и края карточек остаются видны */
-.sheet { position: sticky; top: calc(72px + var(--i) * 12px); padding-top: 40px; margin-bottom: calc(76px - var(--i) * 12px); color: var(--fg); }
-/* Пауза: собранная стопка немного стоит на месте */
-.work::after { content: ''; display: block; height: 8svh; }
-.tab { position: absolute; top: 0; --at: calc(var(--i) / 3 * var(--spread, .8)); left: calc(20px + (100% - 40px) * var(--at)); translate: calc(var(--at) * -100%); white-space: nowrap; height: 41px; padding: 10px 24px 0; font-size: 15px; font-weight: 500; line-height: 20px; border-radius: 14px 14px 0 0; background: var(--bg); }
-.sheet-body { height: min(calc(100svh - 176px), 860px); min-height: 440px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 3vw, 56px); align-items: center; padding: clamp(24px, 3vw, 56px); padding-right: 0; border-radius: 20px; background: var(--bg); overflow: hidden; }
-.sheet-text { display: flex; flex-direction: column; align-items: flex-start; }
-h3 { font-size: clamp(56px, 7.8vw, 150px); overflow-wrap: anywhere; }
-.sheet-text p { margin: 28px 0 32px; max-width: 34ch; font-size: clamp(18px, 1.4vw, 22px); }
-.open { text-decoration: none; }
-.open .button { --face: var(--fg); color: var(--bg); }
-/* Нажимается вся карточка */
-.open::after { content: ''; position: absolute; inset: 40px 0 0; }
-.sheet-body img { height: auto; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; border-radius: 12px 0 0 12px; }
+/* Проекты */
+.work { scroll-margin-top: 96px; }
+.work > h2 { padding: 0 var(--edge); }
+.work > h2, .more > h2 { font-size: clamp(72px, 13vw, 220px); }
+.work > h2 { margin-bottom: calc(clamp(32px, 6vw, 96px) + 32px); }
+.more > h2 { margin-bottom: clamp(32px, 4vw, 64px); }
 
 /* Список */
 .more > h2 { line-height: .96; }
@@ -260,15 +229,7 @@ h3 { font-size: clamp(56px, 7.8vw, 150px); overflow-wrap: anywhere; }
   dl { grid-template-columns: 1fr; margin-inline: 4px; }
   dl > div { margin: 0 0 -8px; rotate: calc((var(--n) * var(--n) - .5) * 4deg); translate: none; }
   dt img { width: 72%; margin-inline: auto; }
-  .sheet-body { height: auto; min-height: min(620px, calc(100svh - 176px)); align-content: space-between; grid-template-columns: 1fr; padding: 32px 0 0 20px; }
-  .sheet-text { padding-right: 20px; }
-  .sheet-text p { margin: 20px 0 24px; }
-  h3 { font-size: clamp(44px, 15vw, 96px); }
-  .sheet-body img { border-radius: 12px 0 0; }
-  .tab { --spread: 1; padding-inline: 16px; }
   .more li a { flex-direction: column; gap: 8px; }
   .what { text-align: left; }
 }
-/* Телефон боком: карточка выше экрана, в стопке её низ никогда бы не показался */
-@media (max-height: 590px) { .sheet { position: relative; top: 0; } }
 </style>
