@@ -10,32 +10,34 @@ export const RESUME = '/levan-lazarov-resume.pdf'
 /** Одна и та же запись о человеке на всех страницах, поисковик склеивает их по @id */
 export const PERSON = { '@id': '#levan' }
 
-export const serviceSchema = (s: Service) => ({
+export const serviceSchema = (s: Service, lang: Lang) => ({
   '@type': 'Service',
   'name': s.name,
   'description': s.about,
   'provider': PERSON,
-  ...(s.from && { offers: { '@type': 'Offer', 'priceCurrency': 'RUB', 'priceSpecification': { '@type': 'PriceSpecification', 'priceCurrency': 'RUB', 'minPrice': s.from } } }),
+  ...(s.from && { offers: { '@type': 'Offer', 'priceCurrency': LANGS[lang].currency, 'priceSpecification': { '@type': 'PriceSpecification', 'priceCurrency': LANGS[lang].currency, 'minPrice': inLocal(s.from, lang) } } }),
 })
 
 /**
  * Заголовок, описание, картинка для соцсетей, canonical и разметка schema.org.
+ * Тексты приходят уже на языке страницы, path всегда без языка.
  * Абсолютные адреса есть, когда задан NUXT_PUBLIC_SITE_URL. Картинки лежат в public/og по адресу страницы.
  */
 export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website', schema: object[] = [], crumbs = [[title.split(/ \||, /)[0]!, path]]) {
   const { siteUrl } = useRuntimeConfig().public
+  const { $lang, $t } = useNuxtApp()
   // Хостинг отдаёт страницы только со слэшем на конце, без него отвечает переадресацией
-  const full = (to: string) => siteUrl + to.replace(/\/?$/, '/')
+  const full = (to: string, lang = $lang) => siteUrl + localize(to, lang).replace(/\/?$/, '/')
   useSeoMeta({
     title,
     description,
     ogTitle: title,
     ogDescription: description,
     ogType: type,
-    ogLocale: 'ru_RU',
-    ogSiteName: 'Леван Лазаров',
+    ogLocale: LANGS[$lang].og,
+    ogSiteName: $t('Леван Лазаров'),
     twitterCard: 'summary_large_image',
-    ...(siteUrl && { ogUrl: full(path), ogImage: `${siteUrl}/og${path === '/' ? '' : path}.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
+    ...(siteUrl && { ogUrl: full(path), ogImage: `${siteUrl}/og${localize(path, $lang).replace(/^\/$/, '')}.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
   })
   if (!siteUrl) return
 
@@ -44,12 +46,12 @@ export function usePageSeo(title: string, description: string, path: string, typ
     {
       '@type': 'Person',
       '@id': id,
-      'name': 'Леван Лазаров',
+      'name': $t('Леван Лазаров'),
       'alternateName': 'Levan Lazarov',
-      'jobTitle': 'Дизайнер и фулстак-разработчик',
+      'jobTitle': $t('Дизайнер и фулстак-разработчик'),
       'telephone': PHONE,
       'email': EMAIL,
-      'address': { '@type': 'PostalAddress', 'addressLocality': 'Тбилиси', 'addressCountry': 'GE' },
+      'address': { '@type': 'PostalAddress', 'addressLocality': $t('Тбилиси'), 'addressCountry': 'GE' },
       'knowsLanguage': ['ru', 'en', 'ka', 'de'],
       'url': `${siteUrl}/`,
       'image': `${siteUrl}/img/me.webp`,
@@ -58,13 +60,17 @@ export function usePageSeo(title: string, description: string, path: string, typ
     ...schema,
     ...(path === '/' ? [] : [{
       '@type': 'BreadcrumbList',
-      'itemListElement': [['Главная', '/'], ...crumbs].map(([name, to], i) => ({
+      'itemListElement': [[$t('Главная'), '/'], ...crumbs].map(([name, to], i) => ({
         '@type': 'ListItem', 'position': i + 1, name, 'item': full(to!),
       })),
     }]),
   ]
   useHead({
-    link: [{ rel: 'canonical', href: full(path) }],
+    link: [
+      { rel: 'canonical', href: full(path) },
+      ...(Object.keys(LANGS) as Lang[]).map(lang => ({ rel: 'alternate', hreflang: lang, href: full(path, lang) } as const)),
+      { rel: 'alternate', hreflang: 'x-default', href: full(path, 'en') },
+    ],
     script: [{
       type: 'application/ld+json',
       innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('"#levan"', `"${id}"`).replaceAll('<', '\\u003c'),

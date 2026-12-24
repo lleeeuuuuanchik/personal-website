@@ -13,7 +13,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const place = () => window.history.state?.position as number | undefined
   let position = place()
   /** Страницы, на которых лежат карточки проектов */
-  const cards = (path: string) => /^\/($|work\/?$|services\/.)/.test(path)
+  const cards = (path: string) => /^\/($|work\/?$|services\/.)/.test(bare(path))
   router.afterEach(() => { position = place() })
 
   router.beforeEach(async (to, from) => {
@@ -21,7 +21,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const popped = place() !== position
     // Приветствие только при первом заходе, а не при возврате на главную
     root.classList.add('greeted')
-    const slug = (path: string) => path.match(/^\/work\/([^/]+)/)?.[1] ?? null
+    const slug = (path: string) => bare(path).match(/^\/work\/([^/]+)/)?.[1] ?? null
     const [next, was] = [slug(to.path), slug(from.path)]
     // Вперёд летит карточка проекта, назад она складывается туда, где лежала
     flying.value = !popped ? next : cards(to.path) ? was : cards(from.path) ? next : null

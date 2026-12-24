@@ -1,10 +1,11 @@
 <script setup lang="ts">
-const steps = [
+const { $t } = useNuxtApp()
+const steps = $t([
   { name: 'Разговор', toy: 'chat', bg: '#ffb5d2', about: 'Вы рассказываете о задаче, я задаю вопросы и говорю, что нужно, а без чего можно обойтись' },
   { name: 'Макет', toy: 'picture', bg: '#ffc933', about: 'Рисую, как всё будет выглядеть на компьютере и телефоне. Правим здесь, пока это быстро' },
   { name: 'Код', toy: 'code', bg: '#15161a', ink: '#ffffff', about: 'Собираю сайт и показываю по ходу дела, а не только в конце' },
   { name: 'Запуск', toy: 'rocket', bg: '#8ccbff', about: 'Выкладываю на сервер, проверяю скорость и то, как сайт видят поисковики' },
-]
+])
 const open = ref(0)
 function show(i: number) {
   if (open.value === i) return
@@ -16,7 +17,7 @@ const hover = (e: PointerEvent, i: number) => e.pointerType === 'mouse' && !e.bu
 
 <template>
   <section>
-    <h2>Как я&nbsp;работаю</h2>
+    <h2>{{ $t('Как я\u00A0работаю') }}</h2>
     <ol class="toys">
       <li
         v-for="(s, i) in steps" :key="s.name" :class="{ open: open === i }" :style="{ '--bg': s.bg, '--fg': s.ink }"
@@ -32,7 +33,7 @@ const hover = (e: PointerEvent, i: number) => e.pointerType === 'mouse' && !e.bu
 </template>
 
 <style scoped>
-h2 { font-size: clamp(64px, 11vw, 200px); }
+h2 { font-size: clamp(min(64px, 17vw), 11vw, 200px); }
 /* Общая ширина не меняется, поэтому под курсором всегда остаётся та же панель */
 ol { --move: .7s cubic-bezier(.3, 1.15, .4, 1); --size: min(9.4vw, 21svh, 190px); --pad: clamp(20px, 2.4vw, 44px); position: relative; display: flex; gap: clamp(8px, .8vw, 14px); height: clamp(440px, min(76svh, 66vw), 820px); margin-top: clamp(32px, 4vw, 72px); padding: 0; list-style: none; }
 li { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: clamp(24px, 2.6vw, 44px); background: var(--bg); color: var(--fg, var(--ink)); cursor: pointer; transition: flex-grow var(--move); }

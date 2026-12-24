@@ -3,7 +3,7 @@ export interface Service {
   id: string
   name: string
   about: string
-  /** Цена «от» в рублях. Если не указана, на сайте написано «После разговора» */
+  /** Цена «от» в рублях. Если не указана, на сайте написано «После разговора», показывает её $price */
   from?: number
   /** Похожие проекты, поле shot из projects.ts */
   examples: string[]
@@ -22,8 +22,6 @@ export interface Service {
   inside: { toy: string, name: string, about: string }[]
   faq: { q: string, a: string }[]
 }
-
-export const price = (from?: number) => from ? `от\u00A0${from.toLocaleString('ru-RU')}\u00A0₽` : 'После разговора'
 
 export const services: Service[] = [
   {

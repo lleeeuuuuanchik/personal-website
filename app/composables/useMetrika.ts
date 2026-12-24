@@ -14,7 +14,7 @@ export interface Goals {
   estimate_start: object
   estimate_telegram: {
     service_type: ServiceType
-    /** Цена «от» в рублях, у доработки цены нет */
+    /** Цена «от» в рублях на всех языках, у доработки цены нет */
     estimated_price: number | 'on_request'
     screens_count: string
     /** Через запятую: массив Метрика разложила бы по номерам */

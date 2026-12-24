@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { everything, featured, topics, type Project } from '~/data/projects'
 
-const folders = topics.map(f => ({ ...f, items: f.shots.map(s => everything.find(p => p.shot === s)!) }))
+const { $t } = useNuxtApp()
+const folders = $t(topics.map(f => ({ ...f, items: f.shots.map(s => everything.find(p => p.shot === s)!) })))
 
 const { outbound } = useMetrika()
 const page = (p: Project) => featured.some(f => f.url === p.url) ? `/work/${p.shot}` : null
@@ -20,7 +21,7 @@ const page = (p: Project) => featured.some(f => f.url === p.url) ? `/work/${p.sh
         <h3>{{ f.name }}</h3>
         <p>
           <template v-for="p in f.items" :key="p.url">
-            <NuxtLink v-if="page(p)" :to="page(p)!">{{ p.name }}</NuxtLink>
+            <NuxtLink v-if="page(p)" :to="$to(page(p)!)">{{ p.name }}</NuxtLink>
             <a v-else :href="p.url" target="_blank" rel="noopener" @click="outbound(p, 'about_folders')">{{ p.name }}</a>
           </template>
         </p>

@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { price, services } from '~/data/services'
+import { services as source } from '~/data/services'
+
+const { $t, $lang } = useNuxtApp()
+const services = $t(source)
 
 const { service } = defineProps<{ service?: string }>()
 
+/** Значения по-русски, они же уходят в Метрику, на экране и в сообщении перевод */
 const SCREENS = ['Один', 'До 5', 'До 15', 'Больше']
 /** Слово во фразе и предмет, который выпрыгивает рядом с заказом */
 const INSIDE = { 'Оплата': 'card', 'Личный кабинет': 'smiley', 'Админка': 'gear', 'Связь с CRM': 'envelope', 'Второй язык': 'chat', 'Анимации и 3D': 'star' }
@@ -15,12 +19,15 @@ const inside = ref<string[]>([])
 const ready = ref<string[]>([])
 
 const current = computed(() => services.find(s => s.name === kind.value)!)
+/** В немецком существительные и посреди фразы с большой буквы */
+const small = (s: string) => $lang === 'de' ? s : s.toLowerCase()
+const pick = (all: object, on: string[]) => Object.keys(all).filter(o => on.includes(o)).map(o => $t(o)).join(', ')
 const link = computed(() => {
   const text = [
-    `Привет! Хочу обсудить: ${kind.value.toLowerCase()}.`,
-    `Разных экранов: ${screens.value.toLowerCase()}.`,
-    inside.value.length && `Нужно: ${Object.keys(INSIDE).filter(o => inside.value.includes(o)).join(', ')}.`,
-    ready.value.length && `Уже есть: ${Object.keys(READY).filter(o => ready.value.includes(o)).join(', ')}.`,
+    `${$t('Привет! Хочу обсудить:')} ${small(kind.value)}.`,
+    `${$t('Разных экранов')}: ${small($t(screens.value))}.`,
+    inside.value.length && `${$t('Нужно:')} ${pick(INSIDE, inside.value)}.`,
+    ready.value.length && `${$t('Уже есть:')} ${pick(READY, ready.value)}.`,
   ].filter(Boolean).join('\n')
   return `${TELEGRAM}?text=${encodeURIComponent(text)}`
 })
@@ -40,10 +47,10 @@ const sent = () => reachGoal('estimate_telegram', {
 
 <template>
   <section class="order">
-    <h2>Прикинем заказ</h2>
+    <h2>{{ $t('Прикинем заказ') }}</h2>
     <form class="panel" :style="{ '--panel': current.bg, '--on-panel': current.ink ?? 'var(--ink)' }" @submit.prevent @change="change">
       <fieldset class="kinds">
-        <legend class="sr">Что делаем</legend>
+        <legend class="sr">{{ $t('Что делаем') }}</legend>
         <label v-for="s in services" :key="s.id">
           <input v-model="kind" type="radio" name="kind" :value="s.name">
           <span><img :src="`/img/services/${s.id}.webp`" alt="" width="480" height="480" loading="lazy">{{ s.name }}</span>
@@ -52,16 +59,16 @@ const sent = () => reachGoal('estimate_telegram', {
 
       <div class="words">
         <fieldset>
-          <legend>Разных экранов</legend>
-          <label v-for="s in SCREENS" :key="s"><input v-model="screens" type="radio" name="screens" :value="s"><span>{{ s }}</span></label>
+          <legend>{{ $t('Разных экранов') }}</legend>
+          <label v-for="s in SCREENS" :key="s"><input v-model="screens" type="radio" name="screens" :value="s"><span>{{ $t(s) }}</span></label>
         </fieldset>
         <fieldset>
-          <legend>Добавить</legend>
-          <label v-for="(_, o) in INSIDE" :key="o"><input v-model="inside" type="checkbox" :value="o"><span>{{ o }}</span></label>
+          <legend>{{ $t('Добавить') }}</legend>
+          <label v-for="(_, o) in INSIDE" :key="o"><input v-model="inside" type="checkbox" :value="o"><span>{{ $t(o) }}</span></label>
         </fieldset>
         <fieldset>
-          <legend>Уже есть, это сэкономит деньги</legend>
-          <label v-for="(_, o) in READY" :key="o"><input v-model="ready" type="checkbox" :value="o"><span>{{ o }}</span></label>
+          <legend>{{ $t('Уже есть, это сэкономит деньги') }}</legend>
+          <label v-for="(_, o) in READY" :key="o"><input v-model="ready" type="checkbox" :value="o"><span>{{ $t(o) }}</span></label>
         </fieldset>
       </div>
 
@@ -73,9 +80,9 @@ const sent = () => reachGoal('estimate_telegram', {
             :src="`/img/services/small/${toy}.webp`" alt="" width="320" height="320" loading="lazy"
           >
         </div>
-        <p class="price" aria-live="polite">{{ price(current.from) }}</p>
-        <p v-if="current.from">Точную сумму назову после разговора</p>
-        <a class="button" :href="link" target="_blank" rel="noopener" @click="sent">Отправить в&nbsp;Телеграм</a>
+        <p class="price" aria-live="polite">{{ $price(current.from) }}</p>
+        <p v-if="current.from">{{ $t('Точную сумму назову после разговора') }}</p>
+        <a class="button" :href="link" target="_blank" rel="noopener" @click="sent">{{ $t('Отправить в\u00A0Телеграм') }}</a>
       </div>
     </form>
   </section>
@@ -86,7 +93,7 @@ const sent = () => reachGoal('estimate_telegram', {
 @property --panel { syntax: '<color>'; inherits: true; initial-value: #fff; }
 @property --on-panel { syntax: '<color>'; inherits: true; initial-value: #15161a; }
 .order { margin-top: clamp(96px, 12vw, 208px); }
-h2 { margin-bottom: clamp(24px, 3vw, 56px); font-size: clamp(56px, 13vw, 240px); }
+h2 { margin-bottom: clamp(24px, 3vw, 56px); font-size: clamp(min(56px, 15vw), 13vw, 240px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .panel { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: clamp(28px, 3.4vw, 60px) clamp(24px, 4vw, 72px); padding: clamp(16px, 2vw, 36px); border-radius: clamp(28px, 3.4vw, 60px); background: var(--panel); color: var(--on-panel); transition: --panel .35s, --on-panel .35s; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -117,7 +124,8 @@ legend { margin-bottom: 10px; padding: 0; font-size: clamp(16px, 1.25vw, 20px); 
 .main { position: absolute; inset: 14% 0 0; width: 72%; height: auto; margin: 0 auto; }
 .toy { position: absolute; left: calc(50% - 12%); top: calc(50% - 13%); width: 24%; height: auto; opacity: 0; scale: .2; --a: calc(var(--i) * 36deg - 90deg); transition: transform .55s cubic-bezier(.3, 1.6, .5, 1), scale .45s cubic-bezier(.3, 1.8, .5, 1), opacity .15s; }
 .toy.on { opacity: 1; scale: 1; transform: translate(calc(cos(var(--a)) * 165%), calc(sin(var(--a)) * 150%)) rotate(calc((mod(var(--i), 3) - 1) * 14deg)); }
-.price { margin-top: 12px; font: 900 clamp(60px, 6.4vw, 124px) / .86 var(--display); text-transform: uppercase; }
+.price { margin-top: 12px; font: 900 clamp(min(60px, 15vw), 6.4vw, 124px) / .86 var(--display); text-transform: uppercase; }
+.price:lang(ka) { font-size: clamp(min(48px, 12vw), 5.2vw, 100px); }
 .price + p { margin-top: 12px; }
 .button { --face: var(--on-panel); justify-content: center; margin-top: 24px; padding-inline: 12px; color: var(--panel); white-space: nowrap; transition: scale var(--spring); }
 .button::before { transition: clip-path var(--spring); }

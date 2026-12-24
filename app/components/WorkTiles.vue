@@ -25,11 +25,11 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
 <template>
   <ul>
     <li v-for="p in tiles" :id="p.shot" :key="p.shot" :class="{ wide: p.wide, flip: p.flip }" :style="p.vars">
-      <NuxtLink :to="p.own ? `/work/${p.shot}` : p.url" :target="p.own ? undefined : '_blank'" :style="name(p.shot, 'sheet')" @click="p.own || outbound(p, 'project_tile')">
+      <NuxtLink :to="p.own ? $to(`/work/${p.shot}`) : p.url" :target="p.own ? undefined : '_blank'" :style="name(p.shot, 'sheet')" @click="p.own || outbound(p, 'project_tile')">
         <div>
           <h3><span :style="name(p.shot, 'title')">{{ p.name }}</span></h3>
           <p>{{ p.about }}</p>
-          <span class="go">{{ p.own ? 'Смотреть проект' : 'Открыть сайт' }}</span>
+          <span class="go">{{ $t(p.own ? 'Смотреть проект' : 'Открыть сайт') }}</span>
         </div>
         <img
           :src="`/work/${p.shot}-800.webp`" :srcset="`/work/${p.shot}-800.webp 800w, /work/${p.shot}.webp 1600w`" sizes="(max-width: 760px) 92vw, 54vw"

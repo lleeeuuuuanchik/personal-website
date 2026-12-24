@@ -1,19 +1,23 @@
 <script setup lang="ts">
-const title = 'Леван Лазаров — дизайнер и фулстак-разработчик'
-const description = 'Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. Больше 15 проектов: клиники, магазины, ИИ-сервисы.'
+const { $lang, $t } = useNuxtApp()
+const title = $t('Леван Лазаров — дизайнер и фулстак-разработчик')
+const description = $t('Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. Больше 15 проектов: клиники, магазины, ИИ-сервисы.')
 
 usePageSeo(title, description, '/', 'profile', [{ '@type': 'ProfilePage', 'mainEntity': PERSON }])
 
 // Предмет стоит перед словом и не отрывается от него при переносе строки
-const statement: { word: string, toy?: string }[] = [
+const statement: { word: string, toy?: string }[] = $t<{ word: string, toy?: string }[]>([
   { word: 'Рисую' }, { word: 'интерфейс,', toy: 'pencil' }, { word: 'пишу' }, { word: 'код', toy: 'code' },
   { word: 'и' }, { word: 'сам' }, { word: 'довожу' }, { word: 'проект', toy: 'rocket' }, { word: 'до\u00A0запуска' },
-]
-const skills = [
+])
+const skills = $t([
   { name: 'Дизайн', about: 'Интерфейсы, сайты и\u00A0магазины от\u00A0идеи до\u00A0готовых макетов', image: 'design', bg: '#ffb5d2' },
   { name: 'Фронтенд', about: 'Vue и\u00A0Nuxt, анимации, скорость загрузки и\u00A0SEO', image: 'frontend', bg: '#ffc933' },
   { name: 'Бэкенд', about: 'API, базы данных, админки и\u00A0выкладка на\u00A0сервер', image: 'backend', bg: '#a6ebc9' },
-]
+])
+
+/** Ширина «Лазаров» и роли в кеглях: у каждого языка своя */
+const [NAME, ROLE] = { ru: [3.1, 12.8], en: [3.03, 12.93], de: [3.03, 13.59], ka: [3.9, 13.96] }[$lang] as [number, number]
 
 // Палитры первого экрана, переключает клавиша «Л»
 const palettes = [
@@ -24,7 +28,7 @@ const palettes = [
 ]
 const vars = (i: number) => {
   const { bg, name, text } = palettes[i % palettes.length]!
-  return { '--hero-bg': bg, '--hero-name': name, '--hero-text': text }
+  return { '--name': NAME, '--role': ROLE, '--hero-bg': bg, '--hero-name': name, '--hero-text': text }
 }
 /**
  * Новый цвет расходится кругом от клавиши: поверх экрана ложится его копия в следующей палитре.
@@ -59,13 +63,13 @@ onMounted(() => {
     <div class="follow">
       <section class="hero" :style="vars(palette)">
         <div class="hero-text">
-          <p class="role">Дизайнер и&nbsp;фулстак-разработчик</p>
-          <h1 class="name"><span>Леван</span> <span>Лазаров</span></h1>
+          <p class="role">{{ $t('Дизайнер и\u00A0фулстак-разработчик') }}</p>
+          <h1 class="name"><span>{{ $t('Леван') }}</span> <span>{{ $t('Лазаров') }}</span></h1>
         </div>
         <div v-for="w in waves" :key="w.palette" class="wave" aria-hidden="true" :style="{ ...vars(w.palette), '--at': `${w.x}px ${w.y}px` }" @animationend="settle(w.palette)">
           <div class="hero-text">
-            <p class="role">Дизайнер и&nbsp;фулстак-разработчик</p>
-            <p class="name"><span>Леван</span> <span>Лазаров</span></p>
+            <p class="role">{{ $t('Дизайнер и\u00A0фулстак-разработчик') }}</p>
+            <p class="name"><span>{{ $t('Леван') }}</span> <span>{{ $t('Лазаров') }}</span></p>
           </div>
         </div>
         <LazyToyObjects hydrate-on-idle @palette="repaint" />
@@ -74,13 +78,13 @@ onMounted(() => {
 
     <main>
       <section id="about" class="about">
-        <h2 class="sr">Обо мне</h2>
+        <h2 class="sr">{{ $t('Обо мне') }}</h2>
         <p class="statement">
           <template v-for="(s, i) in statement" :key="i">
             <span><img v-if="s.toy" :class="s.toy" :src="`/img/about/${s.toy}.webp`" alt="" width="320" height="320" loading="lazy">{{ s.word }}</span>{{ ' ' }}
           </template>
         </p>
-        <p class="note">Между макетом и&nbsp;готовым сайтом ничего не&nbsp;теряется</p>
+        <p class="note">{{ $t('Между макетом и\u00A0готовым сайтом ничего не\u00A0теряется') }}</p>
         <dl>
           <div v-for="(s, i) in skills" :key="s.name" :style="{ '--n': i - 1, 'background': s.bg }">
             <dt><img :src="`/img/about/${s.image}.webp`" alt="" width="720" height="640" loading="lazy">{{ s.name }}</dt>
@@ -90,7 +94,7 @@ onMounted(() => {
       </section>
 
       <section id="work" class="work">
-        <h2>Проекты</h2>
+        <h2>{{ $t('Проекты') }}</h2>
         <WorkRide />
       </section>
 
@@ -113,9 +117,11 @@ main::after { content: ''; display: block; height: var(--foot); }
 /* Буквы копии сразу на своих местах, даже после перехода с другой страницы */
 .wave .hero-text > * { animation: none !important; }
 @keyframes wave { from { clip-path: circle(0 at var(--at)); } to { clip-path: circle(150% at var(--at)); } }
-.hero-text { --size: min(30vw, 44svh, (100svh - 96px - clamp(32px, 6vw, 96px)) / 1.8); padding: 0 var(--edge) calc(clamp(32px, 6vw, 96px) + 16px); }
+.hero-text { --size: min(93vw / var(--name), 44svh, (100svh - 96px - clamp(32px, 6vw, 96px)) / 1.8); padding: 0 var(--edge) calc(clamp(32px, 6vw, 96px) + 16px); }
 /* Кегль считается от имени: строка ровно в ширину «Леван», на телефоне в ширину «Лазаров» */
-.role { width: max-content; font: 900 calc(var(--size) * var(--role, .1715)) / .9 var(--display); text-transform: uppercase; margin-bottom: calc(var(--size) * .06); }
+.role { width: max-content; font: 900 calc(var(--size) * var(--name) / var(--role) * var(--part, .708)) / .9 var(--display); text-transform: uppercase; margin-bottom: calc(var(--size) * .06); }
+/* Грузинская строка длиннее и заезжала под компьютер */
+.role:lang(ka) { --part: .6; }
 .name { font: 900 var(--size) / .78 var(--display); text-transform: uppercase; letter-spacing: -.01em; margin-left: -.02em; color: var(--hero-name); }
 .name span { display: block; }
 /* Дуга: следующий блок выпукло заходит на предыдущий */
@@ -164,7 +170,7 @@ dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); lin
 .more { position: sticky; top: min(0px, calc(100svh - var(--tall))); }
 
 @media (max-width: 760px) {
-  .role { --role: .243; }
+  .role, .role:lang(ka) { --part: 1; }
   .statement { font-size: 15.2vw; }
   .note { margin-left: 0; }
   dl { grid-template-columns: 1fr; margin-inline: 4px; }

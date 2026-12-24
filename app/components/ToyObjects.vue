@@ -29,6 +29,7 @@ const ANNOYED = ['Ну хватит', 'Меня укачивает', 'Я всё 
 const FURIOUS = ['Всё, не трогай меня', 'Руки прочь', 'Сейчас отформатирую что-нибудь']
 const PHRASES = ['Кидай, я крепкий', 'Л на клавише меняет цвета', 'Курсор покажет сетку', 'Проекты ниже, глянь', 'Ну всё, пиши в Телеграм']
 
+const { $t } = useNuxtApp()
 const canvas = useTemplateRef('canvas')
 const bubble = useTemplateRef('bubble')
 const phrase = ref('')
@@ -133,7 +134,7 @@ async function start() {
     }
   }
   function say(text: string) {
-    phrase.value = text
+    phrase.value = $t(text)
     talking.value = true
     clearTimeout(hush)
     hush = setTimeout(() => talking.value = false, 3600)

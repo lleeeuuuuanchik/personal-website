@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { featured } from '~/data/projects'
+import { featured as source } from '~/data/projects'
 import { services } from '~/data/services'
+
+const { $t } = useNuxtApp()
+const featured = $t(source)
 
 const slug = String(useRoute().params.slug)
 const index = featured.findIndex(p => p.shot === slug)
@@ -8,11 +11,11 @@ if (index < 0) throw createError({ status: 404, fatal: true })
 const project = featured[index]!
 const host = new URL(project.url).hostname
 const next = featured[(index + 1) % featured.length]!
-const similar = services.filter(s => s.examples.includes(slug))
+const similar = $t(services.filter(s => s.examples.includes(slug)))
 
-usePageSeo(`${project.title} | Леван Лазаров`, project.lead, `/work/${slug}`, 'website', [
+usePageSeo(`${project.title} | ${$t('Леван Лазаров')}`, project.lead, `/work/${slug}`, 'website', [
   { '@type': 'CreativeWork', 'name': project.name, 'description': project.lead, 'url': project.url, 'keywords': project.stack.join(', '), 'contributor': PERSON },
-], [['Проекты', '/work'], [project.name, `/work/${slug}`]])
+], [[$t('Проекты'), '/work'], [project.name, `/work/${slug}`]])
 
 const { outbound } = useMetrika()
 const flying = useFlying()
@@ -29,21 +32,21 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
             <span class="bar" aria-hidden="true"><i /><i /><i /><span>{{ host }}</span></span>
             <img
               :src="`/work/${slug}.webp`" :srcset="`/work/${slug}-800.webp 800w, /work/${slug}.webp 1600w`" sizes="(max-aspect-ratio: 1) 92vw, 58vw"
-              :alt="`Главная страница сайта «${project.name}»`" width="1280" height="800" fetchpriority="high" :style="name(slug, 'shot')"
+              :alt="`${$t('Главная страница сайта')} ${project.name}`" width="1280" height="800" fetchpriority="high" :style="name(slug, 'shot')"
             >
           </div>
-          <div class="phone tilt"><img :src="`/work/pages/${slug}-phone.webp`" :alt="`${project.name} на телефоне`" width="560" height="3940" fetchpriority="low"></div>
+          <div class="phone tilt"><img :src="`/work/pages/${slug}-phone.webp`" :alt="`${project.name}, ${$t('на телефоне')}`" width="560" height="3940" fetchpriority="low"></div>
           <img v-for="toy in project.toys" :key="toy" class="toy" :data-toy="toy" :src="`/img/services/small/${toy}.webp`" alt="" width="320" height="320">
         </div>
         <p class="lead">{{ project.lead }}</p>
-        <a class="button" :href="project.url" target="_blank" rel="noopener" @click="outbound(project, 'case_hero')">Открыть сайт</a>
+        <a class="button" :href="project.url" target="_blank" rel="noopener" @click="outbound(project, 'case_hero')">{{ $t('Открыть сайт') }}</a>
         <LazyToyScene :src="`/models/work/${slug}.glb`" />
       </section>
     </div>
 
     <main class="arc" :style="name(slug, 'arc')">
       <section>
-        <h2>История</h2>
+        <h2>{{ $t('История') }}</h2>
         <ul class="story">
           <li v-for="[label, head, text] in project.story" :key="label" :style="{ '--long': Math.max(...head.split(' ').map(w => w.length)) }">
             <div><span>{{ label }}</span><h3>{{ head }}</h3><p>{{ text }}</p></div>
@@ -54,10 +57,10 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
       <section class="tour">
         <div class="window">
           <span class="bar" aria-hidden="true"><i /><i /><i /><span>{{ host }}</span></span>
-          <div class="view"><img :src="`/work/pages/${slug}-long.webp`" :alt="`Сайт «${project.name}» целиком`" width="1400" height="3270" loading="lazy"></div>
+          <div class="view"><img :src="`/work/pages/${slug}-long.webp`" :alt="`${project.name}, ${$t('весь сайт')}`" width="1400" height="3270" loading="lazy"></div>
         </div>
         <div>
-          <h2>Что внутри</h2>
+          <h2>{{ $t('Что внутри') }}</h2>
           <dl>
             <div v-for="f in project.features" :key="f.name"><dt>{{ f.name }}</dt><dd>{{ f.about }}</dd></div>
           </dl>
@@ -65,7 +68,7 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
       </section>
 
       <section class="pocket">
-        <h2>На&nbsp;телефоне</h2>
+        <h2>{{ $t('На\u00A0телефоне') }}</h2>
         <div class="phones">
           <p class="ribbon" aria-hidden="true"><span><template v-for="i in 6" :key="i"><b>{{ project.name }}</b><b>{{ project.kind }}</b></template></span></p>
           <div v-for="i in 3" :key="i" class="phone"><img :src="`/work/pages/${slug}-phone.webp`" alt="" width="560" height="3940" loading="lazy"></div>
@@ -73,19 +76,19 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
       </section>
 
       <section class="made">
-        <h2>На&nbsp;чём</h2>
+        <h2>{{ $t('На\u00A0чём') }}</h2>
         <ul><li v-for="s in project.stack" :key="s" @pointerdown="clack">{{ s }}</li></ul>
-        <p>Работал в&nbsp;команде</p>
+        <p>{{ $t('Работал в\u00A0команде') }}</p>
         <p class="similar">
-          Нужно похожее?
-          <template v-for="(s, i) in similar" :key="s.id">{{ i ? ', ' : ' ' }}<NuxtLink :to="`/services/${s.id}`">{{ s.h1 }}</NuxtLink></template>
+          {{ $t('Нужно похожее?') }}
+          <template v-for="(s, i) in similar" :key="s.id">{{ i ? ', ' : ' ' }}<NuxtLink :to="$to(`/services/${s.id}`)">{{ s.h1 }}</NuxtLink></template>
         </p>
       </section>
     </main>
 
-    <NuxtLink class="next" :to="`/work/${next.shot}`" :style="{ '--bg': next.bg, '--fg': next.ink }">
+    <NuxtLink class="next" :to="$to(`/work/${next.shot}`)" :style="{ '--bg': next.bg, '--fg': next.ink }">
       <span class="next-body" :style="name(next.shot, 'sheet')">
-        <span>Следующий проект</span>
+        <span>{{ $t('Следующий проект') }}</span>
         <b :style="name(next.shot, 'title')">{{ next.name }}</b>
         <img :src="`/work/${next.shot}-800.webp`" alt="" width="1280" height="800" loading="lazy" :style="name(next.shot, 'shot')">
       </span>

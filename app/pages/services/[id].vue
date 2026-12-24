@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { everything } from '~/data/projects'
-import { services } from '~/data/services'
+import { services as source } from '~/data/services'
+
+const { $t, $lang } = useNuxtApp()
+const services = $t(source)
 
 const index = services.findIndex(s => s.id === useRoute().params.id)
 if (index < 0) throw createError({ status: 404, fatal: true })
@@ -8,11 +11,11 @@ const service = services[index]!
 const next = services[(index + 1) % services.length]!
 const others = services.filter(s => s !== service)
 
-usePageSeo(`${service.title} | Леван Лазаров`, service.description, `/services/${service.id}`, 'website', [serviceSchema(service)], [['Услуги', '/services'], [service.name, `/services/${service.id}`]])
+usePageSeo(`${service.title} | ${$t('Леван Лазаров')}`, service.description, `/services/${service.id}`, 'website', [serviceSchema(service, $lang)], [[$t('Услуги'), '/services'], [service.name, `/services/${service.id}`]])
 
 const { reachGoal } = useMetrika()
-const link = `${TELEGRAM}?text=${encodeURIComponent(`Привет! Хочу обсудить: ${service.name.toLowerCase()}.`)}`
-const examples = service.examples.map(shot => everything.find(p => p.shot === shot)!)
+const link = `${TELEGRAM}?text=${encodeURIComponent(`${$t('Привет! Хочу обсудить:')} ${$lang === 'de' ? service.name : service.name.toLowerCase()}.`)}`
+const examples = $t(service.examples.map(shot => everything.find(p => p.shot === shot)!))
 
 // Белый на странице не выделяется, поэтому у белой услуги вместо него цвет круга
 const light = service.bg === '#ffffff'
@@ -33,17 +36,17 @@ function toggle(i: number) {
         <div class="scene">
           <img class="main" data-toy="main" :src="`/img/services/${service.id}.webp`" alt="" width="480" height="480" fetchpriority="high">
           <img v-for="toy in service.toys" :key="toy" class="small" :data-toy="toy" :src="`/img/services/small/${toy}.webp`" alt="" width="320" height="320">
-          <p class="tag"><span><template v-if="service.from">от <b>{{ service.from.toLocaleString('ru-RU') }}&nbsp;₽</b></template><template v-else>цена после разговора</template></span></p>
+          <p class="tag"><span><template v-if="service.from">{{ $t('от') }} <b>{{ $money(service.from) }}</b></template><template v-else>{{ $t('цена после разговора') }}</template></span></p>
         </div>
         <p class="lead">{{ service.lead }}</p>
-        <a class="button" :href="link" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: service.id, button_location: 'service_hero' })">Обсудить задачу</a>
+        <a class="button" :href="link" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: service.id, button_location: 'service_hero' })">{{ $t('Обсудить задачу') }}</a>
         <LazyToyScene :src="`/models/services/${service.id}.glb`" />
       </section>
     </div>
 
     <main class="arc" :style="accent">
       <section>
-        <h2>Что входит</h2>
+        <h2>{{ $t('Что входит') }}</h2>
         <div class="inside toys">
           <article v-for="f in service.inside" :key="f.name">
             <img :data-toy="f.toy" :src="`/img/services/small/${f.toy}.webp`" alt="" width="320" height="320" loading="lazy">
@@ -54,11 +57,11 @@ function toggle(i: number) {
         </div>
       </section>
       <section v-if="examples.length">
-        <h2>Уже делал</h2>
+        <h2>{{ $t('Уже делал') }}</h2>
         <WorkTiles :projects="examples" />
       </section>
       <section>
-        <h2>Спрашивают</h2>
+        <h2>{{ $t('Спрашивают') }}</h2>
         <div class="faq">
           <div v-for="(f, i) in service.faq" :key="f.q" class="ask" :class="{ open: open === i }">
             <h3><button type="button" :aria-expanded="open === i" :aria-controls="`answer-${i}`" @click="toggle(i)">{{ f.q }}</button></h3>
@@ -68,14 +71,14 @@ function toggle(i: number) {
       </section>
       <OrderBuilder :service="service.name" />
       <nav class="others" aria-labelledby="others">
-        <h2 id="others">Ещё делаю</h2>
-        <ul><li v-for="s in others" :key="s.id" :style="{ '--bg': s.bg, '--fg': s.ink }"><NuxtLink :to="`/services/${s.id}`">{{ s.name }}</NuxtLink></li></ul>
+        <h2 id="others">{{ $t('Ещё делаю') }}</h2>
+        <ul><li v-for="s in others" :key="s.id" :style="{ '--bg': s.bg, '--fg': s.ink }"><NuxtLink :to="$to(`/services/${s.id}`)">{{ s.name }}</NuxtLink></li></ul>
       </nav>
     </main>
 
-    <NuxtLink class="next" :to="`/services/${next.id}`" :style="{ '--bg': next.bg, '--fg': next.ink }">
+    <NuxtLink class="next" :to="$to(`/services/${next.id}`)" :style="{ '--bg': next.bg, '--fg': next.ink }">
       <span class="next-body">
-        <span>Следующая услуга</span>
+        <span>{{ $t('Следующая услуга') }}</span>
         <b>{{ next.name }}</b>
         <img :src="`/img/services/${next.id}.webp`" alt="" width="480" height="480" loading="lazy">
       </span>
@@ -103,6 +106,7 @@ function toggle(i: number) {
 }
 /* Наклейка с ценой: три повёрнутых квадрата складываются в звезду */
 .tag { position: absolute; z-index: 1; top: -2%; right: -30%; display: grid; place-items: center; width: clamp(112px, 34%, 190px); aspect-ratio: 1; color: var(--ink); text-align: center; rotate: 10deg; pointer-events: none; animation: grow .6s cubic-bezier(.3, 1.8, .5, 1) 1s backwards; }
+.tag:lang(ka) b { font-size: .8em; }
 .tag::before, .tag::after, .tag span::before { content: ''; position: absolute; z-index: -1; inset: 12%; border-radius: 12%; background: var(--sticker, #fff); }
 .tag::after { rotate: 30deg; }
 .tag span::before { rotate: 60deg; }

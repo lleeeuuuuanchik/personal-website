@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { everything, topics } from '~/data/projects'
+import { everything as source, topics } from '~/data/projects'
+
+const { $t } = useNuxtApp()
+const everything = $t(source)
 
 usePageSeo(
-  'Портфолио: сайты клиник, магазинов и ИИ-сервисов | Леван Лазаров',
-  `${everything.length} проектов: сайты клиник, интернет-магазины, ИИ-сервисы, школа программирования и ERP. Каждый сайт можно открыть и посмотреть вживую.`,
+  $t('Портфолио: сайты клиник, магазинов и ИИ-сервисов | Леван Лазаров'),
+  `${everything.length} ${$t('проектов: сайты клиник, интернет-магазины, ИИ-сервисы, школа программирования и ERP. Каждый сайт можно открыть и посмотреть вживую.')}`,
   '/work',
   'website',
-  [{ '@type': 'CollectionPage', 'name': 'Проекты', 'author': PERSON, 'mainEntity': { '@type': 'ItemList', 'itemListElement': everything.map((p, i) => ({ '@type': 'ListItem', 'position': i + 1, 'name': p.name, 'url': p.url })) } }],
-  [['Проекты', '/work']],
+  [{ '@type': 'CollectionPage', 'name': $t('Проекты'), 'author': PERSON, 'mainEntity': { '@type': 'ItemList', 'itemListElement': everything.map((p, i) => ({ '@type': 'ListItem', 'position': i + 1, 'name': p.name, 'url': p.url })) } }],
+  [[$t('Проекты'), '/work']],
 )
 
-const filters = [{ name: 'Все', bg: '#ff5a36', shots: everything.map(p => p.shot) }, ...topics]
+const filters = $t([{ name: 'Все', bg: '#ff5a36', shots: everything.map(p => p.shot) }, ...topics])
 /** Помнит выбор, когда возвращаются из проекта: иначе страница другой высоты и скролл промахнётся */
-const topic = useState('topic', () => 'Все')
+const topic = useState('topic', () => $t('Все'))
 const shown = computed(() => {
   const { shots } = filters.find(f => f.name === topic.value)!
   return everything.filter(p => shots.includes(p.shot))
@@ -29,9 +32,9 @@ function pick(name: string) {
       <WorkLetters />
     </div>
     <main class="arc">
-      <h2 class="sr">Все проекты</h2>
-      <p class="lead">Здесь не&nbsp;все, но&nbsp;каждый из&nbsp;этих сайтов можно открыть и&nbsp;потрогать</p>
-      <div class="filters" role="group" aria-label="Тема проектов">
+      <h2 class="sr">{{ $t('Все проекты') }}</h2>
+      <p class="lead">{{ $t('Здесь не\u00A0все, но\u00A0каждый из\u00A0этих сайтов можно открыть и\u00A0потрогать') }}</p>
+      <div class="filters" role="group" :aria-label="$t('Тема проектов')">
         <button v-for="f in filters" :key="f.name" type="button" :aria-pressed="topic === f.name" :style="{ '--bg': f.bg }" @click="pick(f.name)">{{ f.name }} <sup>{{ f.shots.length }}</sup></button>
       </div>
       <WorkTiles :key="topic" class="tiles" :projects="shown" />

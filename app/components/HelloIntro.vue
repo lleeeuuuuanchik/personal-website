@@ -1,12 +1,15 @@
 <script setup lang="ts">
 // Прелоадер целиком на CSS: крутится, пока грузится скрипт, и уезжает сам, даже если скрипт не загрузился
-const words = [
-  { text: 'Hello', color: '#ffb5d2' },
-  { text: 'Bonjour', color: '#ffc933' },
-  { text: 'Ciao', color: '#a6ebc9' },
-  { text: 'Салам', color: '#8ccbff' },
-  { text: 'Привет', color: '#ff5a36' },
+const { $lang } = useNuxtApp()
+const all = [
+  { lang: 'en', text: 'Hello', color: '#ffb5d2' },
+  { lang: 'de', text: 'Hallo', color: '#ffc933' },
+  { lang: 'ka', text: 'გამარჯობა', color: '#a6ebc9' },
+  { lang: 'os', text: 'Салам', color: '#8ccbff' },
+  { lang: 'ru', text: 'Привет', color: '#ff5a36' },
 ]
+// Последним приветствие на языке страницы, цвета остаются на местах
+const words = [...all.filter(w => w.lang !== $lang), all.find(w => w.lang === $lang)!].map((w, i) => ({ ...w, color: all[i]!.color }))
 
 // Один раз за визит. Класс ставится до первой отрисовки, чтобы шторка не мелькала
 useHead({

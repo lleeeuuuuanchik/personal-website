@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { projects } from '~/data/projects'
+import { projects as source } from '~/data/projects'
+
+const { $t } = useNuxtApp()
+const projects = $t(source)
 
 /** Остальные проекты кольцом вокруг заголовка: крутится само, от скролла, мышью и пальцем */
 const COLORS = [['#ff5a36', '#15161a'], ['#2b4bf2', '#fff'], ['#ffc933', '#15161a'], ['#1f4d43', '#c9f2d8'], ['#ffb5d2', '#15161a'], ['#a6ebc9', '#15161a']] as const
@@ -123,7 +126,7 @@ onMounted(() => {
   <div class="around">
     <div ref="scene" class="scene" @dragstart.prevent @pointerdown="down" @pointerover="hover = $event.pointerType === 'mouse' && !!($event.target as Element).closest('.card')" @pointerleave="hover = false">
       <div class="world">
-        <h2>Это не&nbsp;всё</h2>
+        <h2 :style="{ '--letters': $t('Это не\u00A0всё').length }">{{ $t('Это не\u00A0всё') }}</h2>
         <!-- Те же ссылки есть списком ниже, для клавиатуры и скринридера кольцо лишнее -->
         <div ref="ring" class="ring" aria-hidden="true">
           <a
@@ -147,7 +150,7 @@ onMounted(() => {
         >{{ p.name }}<span class="sr">, {{ p.about }}</span></a>
       </li>
     </ul>
-    <p>И&nbsp;здесь тоже не&nbsp;все: были и&nbsp;другие проекты. <a :href="TELEGRAM" target="_blank" rel="noopener">Спросите, расскажу</a></p>
+    <p>{{ $t('И\u00A0здесь тоже не\u00A0все: были и\u00A0другие проекты.') }} <a :href="TELEGRAM" target="_blank" rel="noopener">{{ $t('Спросите, расскажу') }}</a></p>
   </div>
 </template>
 
@@ -161,7 +164,8 @@ onMounted(() => {
 .world { display: grid; place-items: center; translate: 0 calc(var(--w) * -.16); }
 .world > * { grid-area: 1 / 1; }
 /* Заголовок стоит в центре кольца: ближние карточки проходят перед ним, дальние позади */
-h2 { font-size: min(var(--w) * .86, 21vw); white-space: nowrap; pointer-events: none; transform: translateY(-6%); }
+h2 { font-size: min(var(--w) * .86, 21vw, var(--w) * 10 / var(--letters), 215vw / var(--letters)); white-space: nowrap; pointer-events: none; transform: translateY(-6%); }
+h2:lang(ka) { font-size: min(var(--w) * .48, 215vw / var(--letters)); }
 .ring { width: var(--w); height: calc(var(--w) * .8); transform: rotateX(-16deg); }
 .card { position: absolute; inset: 0; color: var(--fg); text-decoration: none; transform: rotateY(var(--at)) translateZ(calc(var(--w) * 1.96)); }
 .face { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: calc(var(--w) * .06); overflow: hidden; background: var(--bg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }

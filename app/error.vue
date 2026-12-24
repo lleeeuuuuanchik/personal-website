@@ -4,7 +4,8 @@ import type { NuxtError } from '#app'
 const { error } = defineProps<{ error: NuxtError }>()
 // В статической 404.html код ошибки появляется только в браузере
 const missing = computed(() => !error || error.status === 404)
-useSeoMeta({ title: () => missing.value ? 'Страница не найдена' : 'Ошибка', robots: 'noindex' })
+const { $t } = useNuxtApp()
+useSeoMeta({ title: () => $t(missing.value ? 'Страница не найдена' : 'Ошибка'), robots: 'noindex' })
 if (import.meta.client && !missing.value) console.error(error)
 </script>
 
@@ -16,9 +17,9 @@ if (import.meta.client && !missing.value) console.error(error)
         <img v-for="(name, i) in ['four', 'zero', 'four']" :key="i" :data-toy="name" :src="`/img/lost/${name}.webp`" alt="" width="640" height="640">
       </div>
       <div class="say">
-        <h1>{{ missing ? 'Такой страницы нет' : 'Сломалось' }}</h1>
-        <p>{{ missing ? 'Зато цифры можно хватать и бросать' : 'Ошибка на моей стороне, обновите страницу' }}</p>
-        <NuxtLink class="button" to="/">На главную</NuxtLink>
+        <h1>{{ $t(missing ? 'Такой страницы нет' : 'Сломалось') }}</h1>
+        <p>{{ $t(missing ? 'Зато цифры можно хватать и бросать' : 'Ошибка на моей стороне, обновите страницу') }}</p>
+        <NuxtLink class="button" :to="$to('/')">{{ $t('На главную') }}</NuxtLink>
       </div>
       <LazyToyScene v-if="missing" src="/models/lost.glb" />
     </main>

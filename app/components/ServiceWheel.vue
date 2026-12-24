@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { price, services } from '~/data/services'
+import { services as source } from '~/data/services'
+
+const { $t, $lang } = useNuxtApp()
+const services = $t(source)
 
 /**
  * Первый экран /services: предметы услуг стоят на большом колесе за дугой следующего блока.
@@ -14,13 +17,13 @@ const looks: Record<string, { word: string, bg?: string, size: [number, number] 
   design: { word: '#2b4bf2', size: [850, 578] },
   fixes: { word: '#15161a', bg: '#8ccbff', size: [685, 791] },
 }
-// Ножки у «Д» и краткая у «Й» выходят за рост буквы, под них название чуть ниже
+// Ножки у «Д», краткая у «Й» и точки у «Ü» выходят за рост буквы, под них название чуть ниже. Грузинские буквы сами ниже
 const items = services.map(s => ({
   ...s,
   ...looks[s.id]!,
   bg: looks[s.id]!.bg ?? s.bg,
   parts: s.name.split(/(?<=[\s-])/).map(w => w.trim()),
-  above: /й/i.test(s.name) ? 19 : 0,
+  above: $lang === 'ka' ? -16 : /[йäöü]/i.test(s.name) ? 19 : 0,
   below: /д/i.test(s.name) ? 15 : 0,
 }))
 
@@ -91,7 +94,7 @@ onMounted(() => {
 
 <template>
   <section ref="root" class="hill" :style="{ '--fg': now.ink ?? 'var(--ink)', '--bg': now.bg, '--word': now.word }" @pointermove="look" @pointerdown="down" @pointerup="up" @pointercancel="from = null">
-    <h1 class="sr">Услуги</h1>
+    <h1 class="sr">{{ $t('Услуги') }}</h1>
     <div aria-hidden="true">
       <i v-for="(s, i) in items" :key="s.id" class="sky" :class="{ on: i === active, was: i === before }" :style="{ background: s.bg }" />
       <div v-for="(s, i) in items" :key="s.id" class="word" :class="{ on: i === active }" :style="{ color: s.word }">
@@ -100,9 +103,9 @@ onMounted(() => {
         </svg>
       </div>
     </div>
-    <nav aria-label="Все услуги" @pointerenter="hovered = true" @pointerleave="hovered = false">
+    <nav :aria-label="$t('Все услуги')" @pointerenter="hovered = true" @pointerleave="hovered = false">
       <NuxtLink
-        v-for="(s, i) in items" :key="s.id" :to="`/services/${s.id}`" :aria-label="s.name" draggable="false"
+        v-for="(s, i) in items" :key="s.id" :to="$to(`/services/${s.id}`)" :aria-label="s.name" draggable="false"
         :class="{ on: i === active, off: Math.abs(place(i)) > 1 }" :style="{ '--at': place(i) }"
         @click.capture="click(i, $event)" @focus="focus(i, $event)"
       >
@@ -110,12 +113,12 @@ onMounted(() => {
       </NuxtLink>
     </nav>
     <div class="deal">
-      <p :key="now.id" class="price">{{ price(now.from) }}</p>
-      <NuxtLink class="more" :to="`/services/${now.id}`">Подробнее</NuxtLink>
+      <p :key="now.id" class="price">{{ $price(now.from) }}</p>
+      <NuxtLink class="more" :to="$to(`/services/${now.id}`)">{{ $t('Подробнее') }}</NuxtLink>
     </div>
     <div class="pitch">
-      <p>Делаю сайты под&nbsp;ключ. Можно прийти с&nbsp;одной идеей, а&nbsp;можно с&nbsp;готовым макетом</p>
-      <a class="button" :href="TELEGRAM" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: 'none', button_location: 'services_hero' })">Обсудить задачу</a>
+      <p>{{ $t('Делаю сайты под\u00A0ключ. Можно прийти с\u00A0одной идеей, а\u00A0можно с\u00A0готовым макетом') }}</p>
+      <a class="button" :href="TELEGRAM" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: 'none', button_location: 'services_hero' })">{{ $t('Обсудить задачу') }}</a>
     </div>
   </section>
 </template>

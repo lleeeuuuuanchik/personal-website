@@ -33,9 +33,10 @@ function spin() {
 onBeforeUnmount(() => cancelAnimationFrame(braking))
 
 const route = useRoute()
+const { $lang } = useNuxtApp()
 /** На главной ссылка на саму себя никуда не ведёт, поэтому наверх едем сами */
 function home() {
-  if (route.path === '/') window.scrollTo({ top: 0 })
+  if (bare(route.path) === '/') window.scrollTo({ top: 0 })
 }
 
 // Выбор запоминается, но сам звук браузер разрешит только после первого нажатия на странице
@@ -46,6 +47,12 @@ function toggle() {
   setSound(sound.value)
   if (sound.value) clack()
 }
+/** Та же страница на другом языке. Обычная ссылка с перезагрузкой: словарь выбирается при загрузке */
+const same = (lang: Lang) => localize(bare(route.path), lang).replace(/\/?$/, '/')
+function remember(lang: Lang) {
+  try { localStorage.lang = lang } catch { /* приватный режим */ }
+}
+
 onMounted(() => {
   try { sound.value = localStorage.sound === '1' } catch { /* приватный режим */ }
   if (sound.value) window.addEventListener('pointerdown', () => setSound(sound.value), { once: true, capture: true })
@@ -55,21 +62,25 @@ onMounted(() => {
 <template>
   <header class="top">
     <NuxtLink
-      class="logo" to="/" aria-label="Леван Лазаров, на главную"
+      class="logo" :to="$to('/')" :aria-label="$t('Леван Лазаров, на главную')"
       @click="home" @pointerenter="face" @focus="keyFocus" @pointerleave="spin" @blur="spin"
     ><img ref="strip" src="~/assets/logo.webp" alt="" width="4032" height="56"></NuxtLink>
-    <nav aria-label="Основная">
-      <NuxtLink to="/work">Проекты</NuxtLink>
-      <NuxtLink to="/services">Услуги</NuxtLink>
-      <NuxtLink to="/about">Обо мне</NuxtLink>
-      <NuxtLink class="button cta" to="/contacts">Контакты</NuxtLink>
-      <button type="button" aria-label="Звук" :aria-pressed="sound" @click="toggle">
+    <nav :aria-label="$t('Основная')">
+      <NuxtLink :to="$to('/work')">{{ $t('Проекты') }}</NuxtLink>
+      <NuxtLink :to="$to('/services')">{{ $t('Услуги') }}</NuxtLink>
+      <NuxtLink :to="$to('/about')">{{ $t('Обо мне') }}</NuxtLink>
+      <NuxtLink class="button cta" :to="$to('/contacts')">{{ $t('Контакты') }}</NuxtLink>
+      <button type="button" :aria-label="$t('Звук')" :aria-pressed="sound" @click="toggle">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M11 5 6 9H3v6h3l5 4z" />
           <path v-if="sound" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />
           <path v-else d="m16 9 5 6m0-6-5 6" />
         </svg>
       </button>
+      <button type="button" class="lang" popovertarget="langs" :aria-label="$t('Язык')">{{ $lang === 'ka' ? 'ქა' : $lang.toUpperCase() }}</button>
+      <div id="langs" popover>
+        <a v-for="(l, code) in LANGS" :key="code" :href="same(code)" :lang="code" :hreflang="code" :aria-current="code === $lang ? 'true' : undefined" @click="remember(code)">{{ l.name }}</a>
+      </div>
     </nav>
   </header>
 </template>
@@ -93,10 +104,21 @@ onMounted(() => {
 .top button:hover { background: rgb(230 232 236 / .14); }
 .top button[aria-pressed='true'] { color: #ffc933; }
 
+.top .lang { width: 40px; font: inherit; }
+#langs { position: fixed; inset: 76px var(--edge) auto auto; margin: 0; padding: 6px; border: 0; border-radius: 16px; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 1px rgb(230 232 236 / .16); pointer-events: auto; }
+#langs:popover-open { display: grid; gap: 2px; animation: open .25s var(--ease); }
+#langs a { min-width: 132px; padding: 10px 14px; }
+#langs [aria-current] { background: rgb(230 232 236 / .22); }
+@keyframes open { from { opacity: 0; translate: 0 -8px; } }
+
 @media (max-width: 760px) {
-  .top nav { gap: 0; font-size: min(15px, 4vw); }
-  .top nav a { padding-inline: min(12px, 2.6vw); }
+  .top nav { gap: 0; padding: 5px; font-size: min(15px, 3.7vw); }
+  .top nav:lang(ka) { font-size: min(14px, 3.4vw); }
+  .top nav a { padding-inline: min(12px, 1.8vw); }
+  .top button, .top .lang { width: min(36px, 8.4vw); }
   /* На телефоне не влезает, ссылка на контакты есть внизу каждой страницы */
   .top .cta { display: none; }
 }
+/* На самых узких звук уступает место языку */
+@media (max-width: 350px) { .top [aria-pressed] { display: none; } }
 </style>

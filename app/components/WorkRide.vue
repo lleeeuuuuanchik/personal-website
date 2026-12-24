@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { featured } from '~/data/projects'
+import { featured as source } from '~/data/projects'
 
 /**
  * Проекты одной длинной лентой: скролл вниз везёт её вбок, всё движение на CSS от --ride.
  * Где scroll-driven анимаций нет или движение отключено, ленту листают вбок руками.
  */
+const { $t } = useNuxtApp()
+const featured = $t(source)
 const flying = useFlying()
 const name = (shot: string, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
 
@@ -38,7 +40,7 @@ function reveal(e: FocusEvent) {
                 <span class="bar" aria-hidden="true"><i /><i /><i /></span>
                 <img
                   :src="`/work/${p.shot}.webp`" :srcset="`/work/${p.shot}-800.webp 800w, /work/${p.shot}.webp 1600w`" sizes="(max-aspect-ratio: 1) 84vw, 54vw"
-                  :alt="`Главная страница сайта «${p.name}»`" width="1280" height="800" loading="lazy" :style="name(p.shot, 'shot')"
+                  :alt="`${$t('Главная страница сайта')} ${p.name}`" width="1280" height="800" loading="lazy" :style="name(p.shot, 'shot')"
                 >
               </div>
               <div class="phone"><img :src="`/work/pages/${p.shot}-phone.webp`" alt="" width="560" height="3940" loading="lazy"></div>
@@ -46,7 +48,7 @@ function reveal(e: FocusEvent) {
             <div class="info">
               <p class="kind">{{ p.kind }}</p>
               <p>{{ p.about }}</p>
-              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`Смотреть проект ${p.name}`"><span class="button">Смотреть проект</span></NuxtLink>
+              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`${$t('Смотреть проект')} ${p.name}`"><span class="button">{{ $t('Смотреть проект') }}</span></NuxtLink>
             </div>
           </article>
         </div>

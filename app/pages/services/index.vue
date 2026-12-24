@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { featured } from '~/data/projects'
-import { price, services } from '~/data/services'
+import { services as source } from '~/data/services'
+
+const { $lang, $t } = useNuxtApp()
+const services = $t(source)
 
 usePageSeo(
-  'Разработка сайтов под ключ, цены от 30 000 ₽ | Леван Лазаров',
-  'Лендинг от 30 000 ₽, сайт компании от 60 000 ₽, интернет-магазин и веб-сервис от 100 000 ₽. Дизайн, фронтенд и бэкенд в одних руках.',
+  $t('Разработка сайтов под ключ, цены от 30 000 ₽ | Леван Лазаров'),
+  $t('Лендинг от 30 000 ₽, сайт компании от 60 000 ₽, интернет-магазин и веб-сервис от 100 000 ₽. Дизайн, фронтенд и бэкенд в одних руках.'),
   '/services',
   'website',
-  services.map(serviceSchema),
+  services.map(s => serviceSchema(s, $lang)),
 )
 
-const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
+const cases = (shots: string[]) => $t(featured.filter(p => shots.includes(p.shot)))
 </script>
 
 <template>
@@ -21,16 +24,16 @@ const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
     <main class="arc">
       <ul>
         <li v-for="s in services" :id="s.id" :key="s.id" :style="{ '--bg': s.bg, '--fg': s.ink }">
-          <h2><NuxtLink :to="`/services/${s.id}`">{{ s.name }}</NuxtLink></h2>
+          <h2><NuxtLink :to="$to(`/services/${s.id}`)">{{ s.name }}</NuxtLink></h2>
           <p class="about">{{ s.about }}</p>
           <p v-if="cases(s.examples).length" class="examples">
-            Например:
-            <template v-for="(p, i) in cases(s.examples)" :key="p.shot">{{ i ? ', ' : ' ' }}<NuxtLink :to="`/work/${p.shot}`">{{ p.name }}</NuxtLink></template>
+            {{ $t('Например:') }}
+            <template v-for="(p, i) in cases(s.examples)" :key="p.shot">{{ i ? ', ' : ' ' }}<NuxtLink :to="$to(`/work/${p.shot}`)">{{ p.name }}</NuxtLink></template>
           </p>
           <div class="deal">
             <div>
-              <p class="price">{{ price(s.from) }}</p>
-              <span class="more" aria-hidden="true">Подробнее</span>
+              <p class="price">{{ $price(s.from) }}</p>
+              <span class="more" aria-hidden="true">{{ $t('Подробнее') }}</span>
             </div>
             <img :src="`/img/services/${s.id}.webp`" alt="" width="480" height="480" loading="lazy">
           </div>
@@ -47,7 +50,7 @@ main { padding: clamp(24px, 4vw, 72px) var(--edge) calc(clamp(32px, 6vw, 96px) +
 ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); }
 ul li { position: relative; grid-column: span 5; scroll-margin-top: 88px; display: flex; flex-direction: column; min-height: clamp(400px, 36vw, 680px); padding: clamp(24px, 2.6vw, 48px); border-radius: clamp(24px, 2.6vw, 44px); overflow: hidden; background: var(--bg); color: var(--fg, var(--ink)); }
 ul li:nth-child(4n + 2), ul li:nth-child(4n + 3) { grid-column: span 7; }
-ul h2 { font-size: clamp(56px, 6.4vw, 124px); }
+ul h2 { font-size: clamp(min(56px, 15vw), 6.4vw, 124px); }
 .about { max-width: 36ch; margin-top: clamp(16px, 1.6vw, 28px); font-size: clamp(17px, 1.35vw, 22px); font-weight: 500; line-height: 1.4; }
 /* Ссылка в заголовке накрывает всю карточку, примеры остаются отдельными ссылками */
 ul h2 a { text-decoration: none; }

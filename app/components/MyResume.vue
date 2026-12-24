@@ -1,25 +1,26 @@
 <script setup lang="ts">
 // То же самое написано в resume/resume.html, из него собирается PDF
-const jobs = [
+const { $t } = useNuxtApp()
+const jobs = $t([
   { place: 'O2', time: 'Пятый год, работаю сейчас', role: 'Фулстак-разработчик', bg: '#2b4bf2', ink: '#fff' },
   { place: 'O2 Школа', time: '2 года, частная школа программирования', role: 'Преподаватель', bg: '#ffc933' },
   { place: 'Колледж', time: '1,5 года, колледж электроники во\u00A0Владикавказе', role: 'Преподаватель', bg: '#ffb5d2' },
-]
-const stack = [
+])
+const stack = $t([
   { name: 'Фронтенд', main: ['Nuxt', 'Vue', 'TypeScript'], more: 'JavaScript, Pinia, VueUse, Vite, Tiptap, Tailwind CSS, SCSS, HTML, CSS, GSAP, Three.js, Chart.js, i18n, SSR, Vitest, Playwright' },
   { name: 'Бэкенд', main: ['PHP', 'Laravel', 'Node.js'], more: 'Filament, Sanctum, REST API, MySQL, PostgreSQL, Redis, Meilisearch, S3, Docker, Nginx, PHPUnit, Codeception, Git' },
-]
+])
 const langs = [
-  { hello: 'Привет', lang: 'ru', name: 'Русский', level: 'родной', bg: '#fff' },
-  { hello: 'Hello', lang: 'en', name: 'Английский', level: 'B1', bg: '#a6ebc9' },
-  { hello: 'ᲒᲐᲛᲐᲠᲯᲝᲑᲐ', lang: 'ka', name: 'Грузинский', level: 'B1', bg: '#ff5a36' },
-  { hello: 'Hallo', lang: 'de', name: 'Немецкий', level: 'B1', bg: '#8ccbff' },
+  { hello: 'Привет', lang: 'ru', name: $t('Русский, родной'), bg: '#fff' },
+  { hello: 'Hello', lang: 'en', name: $t('Английский, B1'), bg: '#a6ebc9' },
+  { hello: 'ᲒᲐᲛᲐᲠᲯᲝᲑᲐ', lang: 'ka', name: $t('Грузинский, B1'), bg: '#ff5a36' },
+  { hello: 'Hallo', lang: 'de', name: $t('Немецкий, B1'), bg: '#8ccbff' },
 ]
 </script>
 
 <template>
   <section>
-    <h2>Опыт</h2>
+    <h2>{{ $t('Опыт') }}</h2>
     <ul class="jobs">
       <li v-for="j in jobs" :key="j.place" :style="{ '--bg': j.bg, '--fg': j.ink }">
         <h3>{{ j.place }}</h3>
@@ -32,17 +33,17 @@ const langs = [
         <dd><b v-for="i in s.main" :key="i">{{ i }}</b><p>{{ s.more }}</p></dd>
       </div>
     </dl>
-    <ul class="langs" aria-label="Языки">
+    <ul class="langs" :aria-label="$t('Языки')">
       <li v-for="l in langs" :key="l.lang" :style="{ '--bg': l.bg }">
         <b :lang="l.lang">{{ l.hello }}</b>
-        <p>{{ l.name }}, {{ l.level }}</p>
+        <p>{{ l.name }}</p>
       </li>
     </ul>
-    <a class="file" :href="RESUME" download>
-      <h3>Резюме</h3>
-      <p>Две страницы в&nbsp;PDF: опыт, навыки и&nbsp;проекты</p>
-      <span class="button">Скачать</span>
-      <img src="/img/about/resume.webp" alt="" width="1000" height="1414" loading="lazy">
+    <a class="file" :href="$t(RESUME)" download>
+      <h3 :style="{ '--letters': $t('Резюме').length }">{{ $t('Резюме') }}</h3>
+      <p>{{ $t('Две страницы в\u00A0PDF: опыт, навыки и\u00A0проекты') }}</p>
+      <span class="button">{{ $t('Скачать') }}</span>
+      <img :src="$t('/img/about/resume.webp')" alt="" width="1000" height="1414" loading="lazy">
     </a>
   </section>
 </template>
@@ -50,7 +51,7 @@ const langs = [
 <style scoped>
 /* Только буквы слова «გამარჯობა»: в шрифтах сайта грузинских нет */
 @font-face { font-family: Georgian; src: url('~/assets/fonts/georgian.ttf'); font-weight: 900; font-display: swap; unicode-range: U+1C90-1CBF; }
-h2 { font-size: clamp(64px, 11vw, 200px); }
+h2 { font-size: clamp(min(64px, 17vw), 11vw, 200px); }
 b { font: 900 1em / .8 var(--display); text-transform: uppercase; white-space: nowrap; }
 
 /* Плитки как в контактах: название растянуто по высоте, при наведении вытягивается ещё */
@@ -99,7 +100,7 @@ dd p { flex-basis: 100%; max-width: 46em; margin-top: 14px; font-size: clamp(18p
   dl > div { grid-template-columns: minmax(0, 1fr); }
   .file { min-height: 128vw; }
   .file img { right: 4%; top: 58%; width: 62%; }
-  .file h3 { font-size: 25vw; }
+  .file h3 { font-size: min(25vw, 200vw / var(--letters)); }
   .file { align-content: start; gap: 18px; }
   .file .button { margin-top: 0; }
   .langs { display: flex; flex-wrap: wrap; justify-content: start; gap: 28px 16px; }

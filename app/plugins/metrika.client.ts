@@ -10,7 +10,13 @@ export default defineNuxtPlugin(() => {
   script.async = true
   script.src = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA}`
   document.head.append(script)
-  ym(METRIKA, 'init', { ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer', accurateTrackBounce: true, trackLinks: true, referrer: document.referrer, url: location.href })
+  // После перехода на язык посетителя браузер считает источником саму страницу, настоящий запомнил DETECT
+  let referrer: string | undefined
+  try {
+    referrer = sessionStorage.referrer
+    delete sessionStorage.referrer
+  } catch { /* приватный режим */ }
+  ym(METRIKA, 'init', { ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer', accurateTrackBounce: true, trackLinks: true, referrer: referrer ?? document.referrer, url: location.href })
 
   // trackLinks отправляет адрес нажатой ссылки целиком, а в ссылках на Телеграм лежит текст сообщения.
   // Пока клик идёт по странице, адрес без текста. Браузер открывает ссылку уже после, с полным

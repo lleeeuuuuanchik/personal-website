@@ -1,7 +1,8 @@
 <script setup lang="ts">
+const { $t, $lang } = useNuxtApp()
 usePageSeo(
-  'Контакты | Леван Лазаров, дизайнер и фулстак-разработчик',
-  'Напишите Левану Лазарову в Телеграм, WhatsApp или на почту либо позвоните: +7 963 179-88-77. Тбилиси, на связи с 9 до 21.',
+  $t('Контакты | Леван Лазаров, дизайнер и фулстак-разработчик'),
+  $t('Напишите Левану Лазарову в Телеграм, WhatsApp или на почту либо позвоните: +7 963 179-88-77. Тбилиси, на связи с 9 до 21.'),
   '/contacts',
   'website',
   [{ '@type': 'ContactPage', 'mainEntity': PERSON }],
@@ -15,14 +16,14 @@ function flip() {
   clack()
 }
 
-const ways: { name: string, value: string, href: string, action?: string, bg: string, ink?: string }[] = [
+const ways: { name: string, value: string, href: string, action?: string, bg: string, ink?: string }[] = $t<{ name: string, value: string, href: string, action?: string, bg: string, ink?: string }[]>([
   { name: 'Телеграм', value: '@lleeeuuuuanchik', href: TELEGRAM, action: 'Написать', bg: '#2b4bf2', ink: '#fff' },
   { name: 'WhatsApp', value: '+7\u00A0963\u00A0179-88-77', href: `https://wa.me/${PHONE.slice(1)}`, action: 'Написать', bg: '#a6ebc9' },
   { name: 'Телефон', value: '+7\u00A0963\u00A0179-88-77', href: `tel:${PHONE}`, bg: '#ffc933' },
   { name: 'Почта', value: EMAIL, href: `mailto:${EMAIL}`, action: 'Написать', bg: '#ff5a36' },
   { name: 'Инстаграм*', value: '@levan.lazarov', href: INSTAGRAM, action: 'Открыть', bg: '#ffb5d2' },
   { name: 'Гитхаб', value: 'lleeeuuuuanchik', href: GITHUB, action: 'Открыть', bg: '#15161a', ink: '#fff' },
-]
+])
 
 // Время в Тбилиси идёт только в браузере: в готовом HTML осталось бы время сборки
 const clock = ref('')
@@ -36,38 +37,38 @@ onMounted(() => {
 })
 
 /** Готовые первые сообщения: по нажатию Телеграм открывается уже с текстом */
-const starters = [
+const starters = $t([
   { text: 'Привет! Есть идея, нужен сайт', bg: '#2b4bf2', ink: '#fff' },
   { text: 'Привет! Макет готов, надо сделать по нему сайт', bg: '#ffc933' },
   { text: 'Привет! Сайт уже есть, хочу его доработать', bg: '#a6ebc9' },
   { text: 'Привет! Просто хочу спросить', order: false, bg: '#ffb5d2' },
-]
+])
 </script>
 
 <template>
   <div>
     <div class="follow">
       <section class="hello toys" @pointermove="look">
-        <h1>Контакты</h1>
+        <h1>{{ $t('Контакты') }}</h1>
         <div class="table">
-          <button class="card" type="button" :class="{ flipped }" :aria-pressed="flipped" aria-label="Визитка, перевернуть" @click="flip">
+          <button class="card" type="button" :class="{ flipped }" :aria-pressed="flipped" :aria-label="$t('Визитка, перевернуть')" @click="flip">
             <span class="turn">
               <span class="side front">
-                <span class="name">Леван Лазаров</span>
-                <span class="role">Дизайнер и&nbsp;фулстак-разработчик</span>
+                <span class="name">{{ $t('Леван Лазаров') }}</span>
+                <span class="role">{{ $t('Дизайнер и\u00A0фулстак-разработчик') }}</span>
                 <span class="ways"><span>@lleeeuuuuanchik</span><span>+7&nbsp;963&nbsp;179-88-77</span></span>
               </span>
               <span class="side reverse">
-                <img src="/img/qr.svg" alt="QR-код с моим Телеграмом" width="250" height="250">
-                <span class="scan">Наведите камеру, откроется Телеграм</span>
+                <img src="/img/qr.svg" :alt="$t('QR-код с моим Телеграмом')" width="250" height="250">
+                <span class="scan">{{ $t('Наведите камеру, откроется Телеграм') }}</span>
               </span>
             </span>
           </button>
           <img class="toy chat" data-toy="chat" src="/img/services/small/chat.webp" alt="" width="320" height="320">
           <img class="toy key" data-toy="keycap" src="/img/keycap.webp" alt="" width="480" height="480">
         </div>
-        <p>Это визитка. Нажмите, на&nbsp;обороте <span class="code">QR-код</span></p>
-        <a class="button" href="/levan-lazarov.vcf" download>Сохранить контакт</a>
+        <p>{{ $t('Это визитка. Нажмите, на\u00A0обороте') }} <span class="code">{{ $t('QR-код') }}</span></p>
+        <a class="button" :href="$t('/levan-lazarov.vcf')" download>{{ $t('Сохранить контакт') }}</a>
         <LazyToyScene hydrate-on-idle />
       </section>
     </div>
@@ -78,29 +79,30 @@ const starters = [
           <li v-for="w in ways" :key="w.name">
             <a
               :href="w.href" :target="w.href.startsWith('http') ? '_blank' : undefined" rel="noopener" :style="{ '--bg': w.bg, '--fg': w.ink ?? 'var(--ink)', '--n': w.value.length }"
-              @click="w.name === 'Телефон' && copy($event)"
+              @click="w.href.startsWith('tel:') && copy($event)"
             >
               <span class="channel" :style="{ '--n': w.name.length }">{{ w.name }}</span>
-              <i v-if="w.name === 'Телефон'" role="status"><span class="mouse">{{ copied ? 'Скопировано' : 'Скопировать' }}</span><span class="touch">Позвонить</span></i>
+              <i v-if="w.href.startsWith('tel:')" role="status"><span class="mouse">{{ $t(copied ? 'Скопировано' : 'Скопировать') }}</span><span class="touch">{{ $t('Позвонить') }}</span></i>
               <i v-else>{{ w.action }}</i>
               <b>{{ w.value }}</b>
             </a>
           </li>
         </ul>
-        <p class="cv"><a :href="RESUME" download>Скачать резюме</a></p>
-        <p class="meta">* Принадлежит компании Meta, она признана экстремистской и&nbsp;запрещена в&nbsp;России</p>
+        <p class="cv"><a :href="$t(RESUME)" download>{{ $t('Скачать резюме') }}</a></p>
+        <!-- Сноску требует российский закон -->
+        <p v-if="$lang === 'ru'" class="meta">* Принадлежит компании Meta, она признана экстремистской и&nbsp;запрещена в&nbsp;России</p>
       </section>
 
       <section class="place" :class="{ away }">
-        <h2>Тбилиси</h2>
+        <h2>{{ $t('Тбилиси') }}</h2>
         <p class="clock" aria-hidden="true">{{ clock || '00:00' }}</p>
-        <p>На&nbsp;связи с&nbsp;9:00 до&nbsp;21:00 по&nbsp;Тбилиси, это плюс час к&nbsp;Москве</p>
-        <p class="now" :class="{ ready: clock }">{{ away ? 'Сейчас отдыхаю, но написать можно' : 'Сейчас на связи' }}</p>
+        <p>{{ $t('На\u00A0связи с\u00A09:00 до\u00A021:00 по\u00A0Тбилиси, это плюс час к\u00A0Москве') }}</p>
+        <p class="now" :class="{ ready: clock }">{{ $t(away ? 'Сейчас отдыхаю, но написать можно' : 'Сейчас на связи') }}</p>
       </section>
 
       <section class="start">
-        <h2>С&nbsp;чего начать</h2>
-        <p>Выберите сообщение, оно откроется в&nbsp;Телеграме. Останется отправить</p>
+        <h2>{{ $t('С\u00A0чего начать') }}</h2>
+        <p>{{ $t('Выберите сообщение, оно откроется в\u00A0Телеграме. Останется отправить') }}</p>
         <ul>
           <li v-for="s in starters" :key="s.text">
             <a :href="`${TELEGRAM}?text=${encodeURIComponent(s.text)}`" target="_blank" rel="noopener" :style="{ '--bg': s.bg, '--fg': s.ink ?? 'var(--ink)' }" @click="s.order !== false && reachGoal('discuss_click', { service_type: 'none', button_location: 'contacts_starter' })">{{ s.text }}</a>
@@ -174,7 +176,7 @@ main { display: grid; gap: clamp(88px, 11vw, 190px); padding: clamp(24px, 4vw, 7
 .away .now::before { background: #ff5a36; }
 
 .start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(24px, 5vw, 96px); }
-h2 { font-size: clamp(64px, 11vw, 200px); }
+h2 { font-size: clamp(min(64px, 17vw), 11vw, 200px); }
 .start > p { grid-row: 2; align-self: start; max-width: 26ch; font-size: clamp(18px, 1.6vw, 26px); font-weight: 500; line-height: 1.35; }
 .start ul { grid-column: 2; grid-row: 1 / 3; display: grid; justify-items: end; gap: clamp(10px, 1vw, 18px); }
 /* Сообщения с хвостиком, как в переписке */
