@@ -3,27 +3,8 @@ import { featured, projects } from '~/data/projects'
 
 const title = 'Леван Лазаров — дизайнер и фулстак-разработчик'
 const description = 'Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. 15 проектов: клиники, магазины, ИИ-сервисы.'
-const { siteUrl } = useRuntimeConfig().public
 
-usePageSeo(title, description, '/', 'profile')
-useHead({
-  script: [{
-    type: 'application/ld+json',
-    innerHTML: JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'ProfilePage',
-      'mainEntity': {
-        '@type': 'Person',
-        'name': 'Леван Лазаров',
-        'alternateName': 'Levan Lazarov',
-        'jobTitle': 'Дизайнер и фулстак-разработчик',
-        'telephone': '+79631798877',
-        'sameAs': [TELEGRAM],
-        ...(siteUrl && { url: `${siteUrl}/` }),
-      },
-    }),
-  }],
-})
+usePageSeo(title, description, '/', 'profile', [{ '@type': 'ProfilePage', 'mainEntity': PERSON }])
 
 // Предмет стоит перед словом и не отрывается от него при переносе строки
 const statement: { word: string, toy?: string }[] = [
@@ -151,11 +132,11 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
             <div class="sheet-text">
               <h3 :style="name(p.shot, 'title')">{{ p.name }}</h3>
               <p>{{ p.about }}</p>
-              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`Смотреть проект ${p.name}`">Смотреть проект</NuxtLink>
+              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`Смотреть проект ${p.name}`"><span class="button">Смотреть проект</span></NuxtLink>
             </div>
             <img
               :src="`/work/${p.shot}.webp`" :srcset="`/work/${p.shot}-800.webp 800w, /work/${p.shot}.webp 1600w`"
-              sizes="(max-width: 760px) 92vw, 57vw" :alt="`Главная страница ${p.name}`" width="1280" height="800" loading="lazy" :style="name(p.shot, 'shot')"
+              sizes="(max-width: 760px) 92vw, 57vw" :alt="`Главная страница сайта «${p.name}»`" width="1280" height="800" loading="lazy" :style="name(p.shot, 'shot')"
             >
           </div>
         </article>
@@ -246,10 +227,10 @@ dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); lin
 .sheet-text { display: flex; flex-direction: column; align-items: flex-start; }
 h3 { font-size: clamp(56px, 7.8vw, 150px); overflow-wrap: anywhere; }
 .sheet-text p { margin: 28px 0 32px; max-width: 34ch; font-size: clamp(18px, 1.4vw, 22px); }
-.open { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 26px; font-weight: 500; text-decoration: none; background: var(--fg); color: var(--bg); transition: transform .35s var(--ease); }
+.open { text-decoration: none; }
+.open .button { --face: var(--fg); color: var(--bg); }
 /* Нажимается вся карточка */
 .open::after { content: ''; position: absolute; inset: 40px 0 0; }
-.sheet:hover .open { transform: translateX(8px); }
 .sheet-body img { height: auto; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; border-radius: 12px 0 0 12px; }
 
 /* Список */

@@ -3,9 +3,17 @@ import { featured } from '~/data/projects'
 import { price, services } from '~/data/services'
 
 usePageSeo(
-  'Разработка сайтов на Nuxt и Vue: услуги | Леван Лазаров',
+  'Разработка сайтов под ключ, цены от 30 000 ₽ | Леван Лазаров',
   'Лендинг от 30 000 ₽, сайт компании от 60 000 ₽, интернет-магазин и веб-сервис от 100 000 ₽. Дизайн, фронтенд и бэкенд в одних руках.',
   '/services',
+  'website',
+  services.map(s => ({
+    '@type': 'Service',
+    'name': s.name,
+    'description': s.about,
+    'provider': PERSON,
+    ...(s.from && { offers: { '@type': 'Offer', 'priceCurrency': 'RUB', 'priceSpecification': { '@type': 'PriceSpecification', 'priceCurrency': 'RUB', 'minPrice': s.from } } }),
+  })),
 )
 
 // Предметы чуть сдвигаются за указателем, ближние сильнее дальних
@@ -32,7 +40,7 @@ const work = (shot: string) => featured.find(p => p.shot === shot)!
         <div class="hero-text">
           <h1>Услуги</h1>
           <div class="pitch">
-            <p>Можно прийти с&nbsp;одной идеей, а&nbsp;можно с&nbsp;готовым макетом</p>
+            <p>Делаю сайты под&nbsp;ключ. Можно прийти с&nbsp;одной идеей, а&nbsp;можно с&nbsp;готовым макетом</p>
             <a class="button" :href="TELEGRAM" target="_blank" rel="noopener">Обсудить задачу</a>
           </div>
         </div>

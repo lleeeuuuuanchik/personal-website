@@ -7,7 +7,9 @@ if (index < 0) throw createError({ status: 404, fatal: true })
 const project = featured[index]!
 const next = featured[(index + 1) % featured.length]!
 
-usePageSeo(`${project.name}, ${project.kind.replace(/^[А-Я](?=[а-я])/, c => c.toLowerCase())} | Леван Лазаров`, project.lead, `/work/${slug}`)
+usePageSeo(`${project.name}, ${project.kind.replace(/^[А-Я](?=[а-я])/, c => c.toLowerCase())} | Леван Лазаров`, project.lead, `/work/${slug}`, 'website', [
+  { '@type': 'CreativeWork', 'name': project.name, 'description': project.lead, 'url': project.url, 'contributor': PERSON },
+])
 
 const flying = useFlying()
 const name = (shot: string, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
@@ -24,7 +26,7 @@ const story = project.story && [['Задача', project.story.task], ['Что �
       </div>
       <img
         :src="`/work/${slug}.webp`" :srcset="`/work/${slug}-800.webp 800w, /work/${slug}.webp 1600w`" sizes="96vw"
-        :alt="`Главная страница ${project.name}`" width="1280" height="800" fetchpriority="high" :style="name(slug, 'shot')"
+        :alt="`Главная страница сайта «${project.name}»`" width="1280" height="800" fetchpriority="high" :style="name(slug, 'shot')"
       >
     </section>
 

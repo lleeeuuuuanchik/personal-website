@@ -4,49 +4,48 @@ usePageSeo(
   'Леван Лазаров: рисую интерфейсы и сам их программирую. Как я работаю, с кем работал и чем могу помочь.',
   '/about',
   'profile',
+  [{ '@type': 'ProfilePage', 'mainEntity': PERSON }],
 )
-// Своё фото: положить в public/img и указать здесь, например '/img/levan.webp'
-const photo = ''
 
-const fields = [
-  { name: 'Медицина', about: 'NGC, МЕГА, Доставляя Счастье, Avicenna+, Статус' },
-  { name: 'Магазины', about: 'Оболочка, Seneca' },
-  { name: 'ИИ-сервисы', about: 'Agents Place, Dzyrd' },
-  { name: 'Культура и учёба', about: 'Осетинский календарь, O2 Школа, Дизайн-коллектор' },
-  { name: 'Бизнес', about: 'Агро ERP, Serenity, ODVA' },
-]
-const steps = [
-  { name: 'Разговор', about: 'Вы рассказываете о задаче, я задаю вопросы и говорю, что нужно, а без чего можно обойтись', bg: '#ffb5d2' },
-  { name: 'Макет', about: 'Рисую, как всё будет выглядеть на компьютере и телефоне. Правим здесь, пока это быстро', bg: '#ffc933' },
-  { name: 'Код', about: 'Собираю сайт и показываю по ходу дела, а не только в конце', bg: '#a6ebc9' },
-  { name: 'Запуск', about: 'Выкладываю на сервер, проверяю скорость и то, как сайт видят поисковики', bg: '#8ccbff' },
-]
+// Фото и предметы чуть расходятся вслед за указателем
+const hero = useTemplateRef('hero')
+function look(e: PointerEvent) {
+  if (e.pointerType !== 'mouse') return
+  hero.value!.style.setProperty('--x', String(e.clientX / innerWidth - 0.5))
+  hero.value!.style.setProperty('--y', String(e.clientY / innerHeight - 0.5))
+}
+
+const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Анимации', 'Скорость']
 </script>
 
 <template>
   <div>
-    <section class="cover">
-      <div>
-        <h1>Привет, я&nbsp;Леван</h1>
-        <p class="cover-lead">Дизайнер и&nbsp;фулстак-разработчик. Мне нравится, когда сайтом приятно пользоваться и&nbsp;хочется что-нибудь в&nbsp;нём потрогать</p>
-      </div>
-      <img :class="{ photo }" :src="photo || '/img/portrait.webp'" :alt="photo && 'Леван Лазаров'" width="900" height="900">
-    </section>
-    <main class="arc">
-      <section>
-        <h2>Как я&nbsp;работаю</h2>
-        <ol>
-          <li v-for="(s, i) in steps" :key="s.name" :style="{ '--i': i, 'background': s.bg }">
-            <h3>{{ s.name }}</h3>
-            <p>{{ s.about }}</p>
-          </li>
-        </ol>
+    <div class="follow">
+      <section ref="hero" class="me" @pointermove="look">
+        <!-- Лента за головой, декоративная: то же самое сказано в тексте -->
+        <div class="back" aria-hidden="true">
+          <span class="line">
+            <template v-for="i in 4" :key="i"><span v-for="w in skills" :key="w">{{ w }}</span></template>
+          </span>
+        </div>
+        <div class="photo">
+          <img src="/img/me.webp" srcset="/img/me-680.webp 680w, /img/me.webp 1254w" sizes="(max-aspect-ratio: 5/4) 118vw, 48vw" alt="Леван Лазаров" width="1254" height="1254" fetchpriority="high">
+        </div>
+        <LazyToyScene hydrate-on-idle />
+        <img class="toy pencil" data-toy="pencil" src="/img/about/pencil.webp" alt="" width="480" height="480">
+        <img class="toy code" data-toy="code" src="/img/about/code.webp" alt="" width="480" height="480">
+        <img class="toy window" data-toy="browser" src="/img/services/company.webp" alt="" width="480" height="480">
+        <img class="toy key" data-toy="keycap" src="/img/keycap.webp" alt="" width="480" height="480">
+        <h1><span>Привет,</span> <span>я&nbsp;Леван</span></h1>
+        <p>Дизайнер и&nbsp;фулстак-разработчик. Делаю сайты, которые хочется потрогать</p>
+        <a class="button" :href="TELEGRAM" target="_blank" rel="noopener">Написать мне</a>
       </section>
+    </div>
+    <main class="arc">
+      <HowIWork />
       <section>
         <h2>С&nbsp;кем работал</h2>
-        <dl>
-          <div v-for="f in fields" :key="f.name"><dt>{{ f.name }}</dt><dd>{{ f.about }}</dd></div>
-        </dl>
+        <ClientFolders />
         <NuxtLink class="button" to="/#work">Смотреть проекты</NuxtLink>
       </section>
     </main>
@@ -54,23 +53,43 @@ const steps = [
 </template>
 
 <style scoped>
-.cover { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(24px, 4vw, 72px); align-items: center; background: #a6ebc9; }
-.cover h1 { font-size: clamp(80px, 13.5vw, 260px); }
-.cover img { width: 100%; height: auto; }
-.cover .photo { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; rotate: 3deg; }
+/* --w ширина фото, его нижний край прячет дуга следующего блока. Слова встают по бокам от головы, --size подобран под остаток ширины */
+.me { --w: min(58vw, var(--screen) * .82); --size: min((50vw - var(--w) * .4 - var(--edge)) / 2.95, var(--screen) * .3); --row: calc(var(--screen) * .47); overflow: hidden; background: #c8b6ff; }
+.me h1 { font-size: var(--size); line-height: .8; white-space: nowrap; }
+.me h1 span { position: absolute; top: var(--row); left: var(--edge); animation: slide .8s .3s var(--ease) both; }
+.me h1 span + span { --from: 60vw; left: auto; right: var(--edge); }
+.back { --tall: calc(var(--screen) * .115); position: absolute; left: -5vw; top: calc(var(--screen) * .25); width: 110vw; height: var(--tall); display: flex; align-items: center; overflow: hidden; background: #ffc933; font: 900 calc(var(--tall) * .84) / .8 var(--display); text-transform: uppercase; white-space: nowrap; rotate: 4deg; animation: tape .7s .1s var(--ease) both; }
+.line { flex: none; animation: ride 60s linear infinite; }
+.line span { padding-right: .7em; }
+.photo, .toy { position: absolute; pointer-events: none; translate: calc(var(--x, 0) * var(--deep) * 1px) calc(var(--y, 0) * var(--deep) * .4px); transition: translate .6s var(--ease); }
+.photo { --deep: -28; left: calc(50% - var(--w) / 2); bottom: clamp(20px, 4vw, 68px); width: var(--w); }
+.photo img { display: block; width: 100%; height: auto; animation: peek .9s .3s var(--ease) both; }
+.toy { --deep: 50; width: calc(var(--w) * .2); height: auto; animation: pop .7s .8s cubic-bezier(.3, 1.8, .5, 1) both; }
+.pencil { left: 21%; top: 10%; rotate: -16deg; }
+.window { --deep: 30; left: 5%; top: 31%; width: calc(var(--w) * .16); rotate: -8deg; }
+.code { --deep: 70; left: 71%; top: 11%; rotate: 10deg; }
+.key { --deep: 36; left: 86%; top: 10%; rotate: 12deg; }
+.me p, .me .button { position: absolute; top: calc(var(--row) + var(--size) * .8 + clamp(16px, 3svh, 36px)); }
+.me p { left: var(--edge); width: calc(50% - var(--w) * .5 - var(--edge)); max-width: 15em; font-size: clamp(18px, 1.7vw, 28px); font-weight: 500; line-height: 1.3; }
+.me .button { right: var(--edge); }
+@keyframes ride { from { transform: translateX(-50%); } }
+@keyframes slide { from { transform: translateX(var(--from, -60vw)); } }
+@keyframes tape { from { transform: translateX(100%); } }
+@keyframes peek { from { transform: translateY(100%); } }
+@keyframes pop { from { transform: scale(0) rotate(-90deg); } }
+@media (max-height: 600px) and (min-aspect-ratio: 5/4) { .window { display: none; } }
+/* На телефоне сверху имя, под ним подпись, ниже фото */
+@media (max-aspect-ratio: 5/4) {
+  .me { --w: min(118vw, var(--screen) * .47); --size: min(31vw, var(--screen) * .155); padding: 84px var(--edge) 0; }
+  .me h1 { line-height: .9; }
+  .me h1 span { position: static; display: block; }
+  .me p { position: static; width: auto; max-width: 22em; margin-top: 12px; }
+  .me .button, .window, .key { display: none; }
+  .photo { bottom: 0; }
+  .back { --tall: calc(var(--screen) * .07); top: auto; bottom: calc(var(--w) * .66); }
+  .pencil { left: 2%; top: auto; bottom: calc(var(--w) * .36); }
+  .code { left: auto; right: 1%; top: auto; bottom: calc(var(--w) * .38); }
+}
 main { display: grid; gap: clamp(96px, 12vw, 208px); padding: clamp(48px, 7vw, 120px) var(--edge) calc(clamp(32px, 6vw, 96px) + clamp(72px, 9vw, 160px)); }
 h2 { font-size: clamp(64px, 11vw, 200px); }
-ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: clamp(40px, 5vw, 88px); padding: 0; list-style: none; }
-/* Каждый шаг ниже предыдущего: лесенка к запуску */
-li { min-height: clamp(240px, 24vw, 420px); margin-top: calc(var(--i) * 2.4vw); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: clamp(20px, 1.8vw, 32px); border-radius: 28px; }
-h3 { font-size: clamp(48px, 5vw, 92px); }
-dl { margin: clamp(40px, 5vw, 88px) 0 clamp(32px, 4vw, 64px); }
-dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; align-items: baseline; padding: 24px 0 20px; border-top: 1px solid var(--line); }
-dt { font: 900 clamp(40px, 4.6vw, 84px) / .9 var(--display); text-transform: uppercase; }
-@media (max-width: 1000px) { ol { grid-template-columns: 1fr 1fr; } li { margin-top: 0; } }
-@media (max-width: 760px) {
-  .cover, ol, dl div { grid-template-columns: 1fr; }
-  .cover img { width: 72%; margin-inline: auto; }
-  li { min-height: 0; }
-}
 </style>

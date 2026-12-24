@@ -22,5 +22,5 @@ export default defineNuxtConfig({
       link: [{ rel: 'icon', type: 'image/png', href: '/icon.png' }],
     },
   },
-  nitro: { prerender: { routes: siteUrl ? ['/sitemap.xml'] : [] } },
+  nitro: { prerender: { routes: ['/robots.txt', ...(siteUrl ? ['/sitemap.xml'] : [])] } },
 })

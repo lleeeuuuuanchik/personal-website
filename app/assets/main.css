@@ -61,11 +61,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppe
   .button::before { inset: calc(var(--m) * -1); border-radius: 0; clip-path: var(--rest); }
 }
 @media (hover: hover) {
-  .button:hover { --face: #2b4bf2; scale: 1.05; }
-  .button:hover::before { clip-path: var(--over); }
+  .button:hover { --face: #2b4bf2; }
+  /* .open накрывает всю карточку, кнопка внутри отвечает на наведение на неё */
+  .button:hover, a:hover > .button { scale: 1.05; }
+  .button:hover::before, a:hover > .button::before { clip-path: var(--over); }
 }
-.button:active { scale: .95; }
-.button:active::before { clip-path: var(--rest); }
+.button:active, a:active > .button { scale: .95; }
+.button:active::before, a:active > .button::before { clip-path: var(--rest); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

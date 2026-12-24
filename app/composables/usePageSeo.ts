@@ -1,7 +1,13 @@
 export const TELEGRAM = 'https://t.me/lleeeuuuuanchik'
 
-/** Заголовок, описание, картинка для соцсетей и canonical. Абсолютные адреса есть, когда задан NUXT_PUBLIC_SITE_URL */
-export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website') {
+/** Одна и та же запись о человеке на всех страницах, поисковик склеивает их по @id */
+export const PERSON = { '@id': '#levan' }
+
+/**
+ * Заголовок, описание, картинка для соцсетей, canonical и разметка schema.org.
+ * Абсолютные адреса есть, когда задан NUXT_PUBLIC_SITE_URL. Картинки лежат в public/og по адресу страницы.
+ */
+export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website', schema: object[] = []) {
   const { siteUrl } = useRuntimeConfig().public
   useSeoMeta({
     title,
@@ -10,8 +16,38 @@ export function usePageSeo(title: string, description: string, path: string, typ
     ogDescription: description,
     ogType: type,
     ogLocale: 'ru_RU',
+    ogSiteName: 'Леван Лазаров',
     twitterCard: 'summary_large_image',
-    ...(siteUrl && { ogUrl: siteUrl + path, ogImage: `${siteUrl}/og.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
+    ...(siteUrl && { ogUrl: siteUrl + path, ogImage: `${siteUrl}/og${path === '/' ? '' : path}.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
   })
-  if (siteUrl) useHead({ link: [{ rel: 'canonical', href: siteUrl + path }] })
+  if (!siteUrl) return
+
+  const id = `${siteUrl}/${PERSON['@id']}`
+  const graph = [
+    {
+      '@type': 'Person',
+      '@id': id,
+      'name': 'Леван Лазаров',
+      'alternateName': 'Levan Lazarov',
+      'jobTitle': 'Дизайнер и фулстак-разработчик',
+      'telephone': '+79631798877',
+      'url': `${siteUrl}/`,
+      'image': `${siteUrl}/img/me.webp`,
+      'sameAs': [TELEGRAM],
+    },
+    ...schema,
+    ...(path === '/' ? [] : [{
+      '@type': 'BreadcrumbList',
+      'itemListElement': [['Главная', '/'], [title.split(/ \||, /)[0], path]].map(([name, to], i) => ({
+        '@type': 'ListItem', 'position': i + 1, name, 'item': siteUrl + to,
+      })),
+    }]),
+  ]
+  useHead({
+    link: [{ rel: 'canonical', href: siteUrl + path }],
+    script: [{
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('"#levan"', `"${id}"`).replaceAll('<', '\\u003c'),
+    }],
+  })
 }
