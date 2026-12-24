@@ -28,7 +28,7 @@ function reveal(e: FocusEvent) {
 
 <template>
   <div ref="ride" class="ride arc" :style="{ '--gaps': panes.length - 1, 'background': featured[0]!.bg }" @focusin="reveal">
-    <div class="stage toys">
+    <div class="stage">
       <div class="strip">
         <div class="track">
           <article v-for="p in panes" :key="p.shot" class="pane" :style="{ ...p.vars, ...name(p.shot, 'sheet') }">
@@ -42,7 +42,6 @@ function reveal(e: FocusEvent) {
                 >
               </div>
               <div class="phone"><img :src="`/work/pages/${p.shot}-phone.webp`" alt="" width="560" height="3940" loading="lazy"></div>
-              <span v-for="toy in p.toys" :key="toy" class="toy"><img :data-toy="toy" :src="`/img/services/small/${toy}.webp`" alt="" width="320" height="320" loading="lazy"></span>
             </div>
             <div class="info">
               <p class="kind">{{ p.kind }}</p>
@@ -52,7 +51,6 @@ function reveal(e: FocusEvent) {
           </article>
         </div>
       </div>
-      <LazyToyScene :src="featured.map(p => `/models/work/${p.shot}.glb`)" />
     </div>
   </div>
 </template>
@@ -79,11 +77,6 @@ h3 span { display: inline-block; }
 .bar i:nth-child(3) { background: #a6ebc9; }
 .phone { position: absolute; right: -9%; bottom: -7%; width: 25%; aspect-ratio: 390 / 800; border: clamp(5px, .55vw, 9px) solid var(--ink); border-radius: clamp(18px, 2.2vw, 36px); background: var(--ink); overflow: hidden; box-shadow: 0 1.6vw 4vw rgb(21 22 26 / .3); rotate: 5deg; }
 .phone img { width: 100%; height: auto; border-radius: clamp(13px, 1.7vw, 28px); }
-.toy { position: absolute; z-index: 2; width: 24%; }
-.toy img { width: 100%; height: auto; rotate: -10deg; }
-.toy:nth-of-type(1) { left: -13%; bottom: -9%; }
-.toy:nth-of-type(2) { right: -6%; top: -13%; width: 20%; }
-.toy:nth-of-type(2) img { rotate: 12deg; }
 
 .info { max-width: 26ch; font-size: clamp(18px, 1.5vw, 24px); font-weight: 500; line-height: 1.35; }
 .kind { width: fit-content; margin-bottom: 14px; padding: 6px 14px; border-radius: 99px; background: var(--fg); color: var(--bg); font-size: 15px; line-height: 20px; }
@@ -101,8 +94,6 @@ h3 span { display: inline-block; }
   .devices { position: relative; right: auto; bottom: auto; width: min(80vw, 52svh); }
   .bar { padding: 8px 12px; }
   .phone { right: -10%; bottom: -20%; width: 31%; }
-  .toy:nth-of-type(1) { left: 40%; bottom: -17%; }
-  .toy:nth-of-type(2) { right: -8%; top: -26%; width: 26%; }
   .info { max-width: 30ch; }
 }
 /* Маленький телефон */
@@ -121,17 +112,15 @@ h3 span { display: inline-block; }
     .ride { --low: 0px; --run: calc(var(--pane) * var(--gaps)); --hold: calc(var(--side) + 12svh); view-timeline: --ride block; height: calc(100lvh + var(--run) * var(--pace) + var(--hold)); }
     .stage { position: sticky; top: 0; min-height: 0; }
     .strip { overflow: clip; }
-    .track, h3 span, .window, .phone, .phone img, .toy { animation: linear both; animation-timeline: --ride; }
+    .track, h3 span, .window, .phone, .phone img { animation: linear both; animation-timeline: --ride; }
     /* --hold: последняя панель немного стоит, прежде чем её накроет следующий блок */
     .track { animation-name: ride; animation-range: contain 0% contain calc(100% - var(--hold)); will-change: transform; }
     /* Панель живёт от предыдущей остановки до следующей, посередине всё стоит на своих местах */
-    h3 span, .window, .phone, .phone img, .toy { animation-range: contain calc((100% - var(--hold)) * (var(--i) - 1) / var(--gaps)) contain calc((100% - var(--hold)) * (var(--i) + 1) / var(--gaps)); }
+    h3 span, .window, .phone, .phone img { animation-range: contain calc((100% - var(--hold)) * (var(--i) - 1) / var(--gaps)) contain calc((100% - var(--hold)) * (var(--i) + 1) / var(--gaps)); }
     h3 span { animation-name: drift; --far: 16vw; }
     .window { animation-name: swing; }
     .phone { animation-name: drift; --far: 22vw; }
     .phone img { animation-name: leaf; }
-    .toy { animation-name: drift; --far: 46vw; }
-    .toy:nth-of-type(2) { --far: 32vw; }
   }
 }
 @keyframes ride { to { transform: translateX(calc(var(--run) * -1)); } }

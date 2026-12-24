@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Box3, Group, Vector3, type Mesh } from 'three'
 
-const { src = '/models/toys.glb' } = defineProps<{ src?: string | string[] }>()
+const { src = '/models/toys.glb' } = defineProps<{ src?: string }>()
 
 /**
  * Живые 3D-модели на местах картинок с data-toy внутри родителя.
@@ -77,7 +77,7 @@ async function start() {
     renderer.forceContextLoss()
   })
   await breathe()
-  const models = new Group().add(...await Promise.all([src].flat().map(file => loadModels(file))))
+  const models = await loadModels(src)
   if (signal.aborted) return
 
   const toys = [...host.querySelectorAll<HTMLElement>('[data-toy]')].map((spot): Toy => {

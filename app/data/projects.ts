@@ -3,7 +3,7 @@ export interface Project {
   url: string
   about: string
   /** Файл в public/work без расширения */
-  shot?: string
+  shot: string
 }
 
 export interface FeaturedProject extends Project {
@@ -82,6 +82,6 @@ export const projects: Project[] = [
   { name: 'Доставляя Счастье', url: 'https://roddom-vld.ru/', shot: 'roddom', about: 'Частный роддом' },
   { name: 'Avicenna+', url: 'https://avicennaplusvld.ru/', shot: 'avicenna', about: 'Диагностика и лечение боли' },
   { name: 'Статус', url: 'https://klinikastatus.ru/', shot: 'status', about: 'Медицинский центр' },
-  { name: 'Агро ERP', url: 'https://agro-erp.ru/', about: 'ERP для агробизнеса' },
-  { name: 'ODVA', url: 'https://odva.pro/', about: 'Цифровое агентство' },
+  { name: 'Агро ERP', url: 'https://agro-erp.ru/', shot: 'agro-erp', about: 'ERP для агробизнеса' },
+  { name: 'ODVA', url: 'https://odva.pro/', shot: 'odva', about: 'Цифровое агентство' },
 ]

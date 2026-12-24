@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { projects } from '~/data/projects'
-
 const title = 'Леван Лазаров — дизайнер и фулстак-разработчик'
-const description = 'Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. 15 проектов: клиники, магазины, ИИ-сервисы.'
+const description = 'Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. Больше 15 проектов: клиники, магазины, ИИ-сервисы.'
 
 usePageSeo(title, description, '/', 'profile', [{ '@type': 'ProfilePage', 'mainEntity': PERSON }])
 
@@ -27,7 +25,7 @@ const palettes = [
 const palette = ref(0)
 const colors = computed(() => palettes[palette.value]!)
 
-// Список выше экрана, поэтому он прилипает нижним краем: для этого нужна его высота
+// Блок бывает выше экрана, поэтому он прилипает нижним краем: для этого нужна его высота
 const more = useTemplateRef('more')
 const tall = ref(1e6)
 onMounted(() => {
@@ -35,53 +33,6 @@ onMounted(() => {
   size.observe(more.value!)
   onBeforeUnmount(() => size.disconnect())
 })
-
-// Превью едет за указателем. Пока на экране есть футер, оно спрятано
-const hovered = ref(-1)
-const covered = ref(false)
-const active = computed(() => covered.value ? -1 : hovered.value)
-/** Последний показанный проект: лента не перематывается, пока превью исчезает */
-const shown = ref(0)
-const preview = useTemplateRef('preview')
-let x = 0
-let y = 0
-let px = 0
-let py = 0
-let frame = 0
-let last = 0
-function follow(now: number) {
-  // Доля пути считается от времени, поэтому на 60 и 120 Гц скорость одна
-  const k = 1 - Math.exp(-(now - last) / 110)
-  last = now
-  px += (x - px) * k
-  py += (y - py) * k
-  if (preview.value) preview.value.style.translate = `${px}px ${py}px`
-  frame = active.value < 0 ? 0 : requestAnimationFrame(follow)
-}
-function move(e: PointerEvent) {
-  x = e.clientX
-  y = e.clientY
-}
-function enter(i: number, e: PointerEvent) {
-  if (e.pointerType !== 'mouse') return
-  move(e)
-  hovered.value = i
-}
-watch(active, (i, was) => {
-  if (i < 0) return
-  shown.value = i
-  if (was < 0) [px, py] = [x, y]
-  if (frame) return
-  last = performance.now()
-  frame = requestAnimationFrame(follow)
-})
-onMounted(() => {
-  // Запас сверху на дугу футера
-  const seen = new IntersectionObserver(([entry]) => { covered.value = entry!.isIntersecting }, { rootMargin: '0px 0px 100px 0px' })
-  seen.observe(document.getElementById('contact')!)
-  onBeforeUnmount(() => seen.disconnect())
-})
-onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
@@ -122,24 +73,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         <WorkRide />
       </section>
 
-      <section ref="more" class="more arc" :style="{ '--tall': `${tall}px` }" @pointermove="move" @pointerleave="hovered = -1">
-        <h2>Это не всё</h2>
-        <ul>
-          <li v-for="(p, i) in projects" :key="p.url">
-            <a :href="p.url" target="_blank" rel="noopener" @pointerenter="enter(i, $event)">
-              <span class="name">{{ p.name }}</span>
-              <span class="what">{{ p.about }}</span>
-            </a>
-          </li>
-        </ul>
-        <div ref="preview" class="preview" :class="{ on: active >= 0 }" aria-hidden="true">
-          <div class="reel" :style="{ transform: `translateY(${-100 * shown}%)` }">
-            <div v-for="p in projects" :key="p.url" class="slide">
-              <img v-if="p.shot" :src="`/work/${p.shot}-800.webp`" alt="" width="1280" height="800" loading="lazy">
-              <span v-else>{{ p.name }}</span>
-            </div>
-          </div>
-        </div>
+      <section ref="more" class="more arc" :style="{ '--tall': `${tall}px` }">
+        <WorkRing />
       </section>
     </main>
 
@@ -150,7 +85,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 main { position: relative; background: var(--paper); }
-/* Запас высотой с футер: список стоит на месте, пока его накрывает футер */
+/* Запас высотой с футер: последний блок стоит на месте, пока его накрывает футер */
 main::after { content: ''; display: block; height: var(--foot); }
 .hero { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; user-select: none; background: var(--hero-bg); color: var(--hero-text); transition: background-color .6s var(--ease), color .6s var(--ease); }
 .hero-text { --size: min(30vw, 44svh, (100svh - 96px - clamp(32px, 6vw, 96px)) / 1.8); padding: 0 var(--edge) calc(clamp(32px, 6vw, 96px) + 16px); }
@@ -198,29 +133,10 @@ dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); lin
 /* Проекты */
 .work { scroll-margin-top: 96px; }
 .work > h2 { padding: 0 var(--edge); }
-.work > h2, .more > h2 { font-size: clamp(72px, 13vw, 220px); }
-.work > h2 { margin-bottom: calc(clamp(32px, 6vw, 96px) + 32px); }
-.more > h2 { margin-bottom: clamp(32px, 4vw, 64px); }
+.work > h2 { font-size: clamp(72px, 13vw, 220px); margin-bottom: calc(clamp(32px, 6vw, 96px) + 32px); }
 
-/* Список */
-.more > h2 { line-height: .96; }
-.more { position: sticky; top: min(0px, calc(100svh - var(--tall))); padding: clamp(48px, 5vw, 88px) var(--edge) clamp(96px, 12vw, 200px); }
-.more li { border-top: 1px solid var(--line); }
-.more li:last-child { border-bottom: 1px solid var(--line); }
-.more li a { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 24px 0 20px; text-decoration: none; transition: opacity .25s; }
-.name { font: 900 clamp(44px, 6vw, 104px) / .9 var(--display); text-transform: uppercase; transition: transform .45s var(--ease); }
-.what { color: var(--muted); text-align: right; transition: transform .45s var(--ease); }
-.preview { display: none; }
-@media (hover: hover) {
-  .more ul:hover a:not(:hover) { opacity: .35; }
-  .more a:hover .name { transform: translateX(20px); }
-  .more a:hover .what { transform: translateX(-20px); }
-  .preview { display: block; position: fixed; z-index: 5; top: 0; left: 0; width: min(30vw, 460px); aspect-ratio: 16 / 10; margin: calc(min(30vw, 460px) / -3.2) 0 0 calc(min(30vw, 460px) / -2); overflow: hidden; border-radius: 12px; pointer-events: none; opacity: 0; scale: .7; will-change: translate, scale, opacity; transition: scale .35s var(--ease), opacity .2s; }
-  .preview.on { opacity: 1; scale: 1; }
-}
-.reel { height: 100%; will-change: transform; transition: transform .5s var(--ease); }
-.slide { height: 100%; display: grid; place-items: center; background: var(--tomato); font: 900 80px / 1 var(--display); text-transform: uppercase; }
-.slide img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+/* Остальные проекты */
+.more { position: sticky; top: min(0px, calc(100svh - var(--tall))); }
 
 @media (max-width: 760px) {
   .role { --role: .243; }
@@ -229,7 +145,5 @@ dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); lin
   dl { grid-template-columns: 1fr; margin-inline: 4px; }
   dl > div { margin: 0 0 -8px; rotate: calc((var(--n) * var(--n) - .5) * 4deg); translate: none; }
   dt img { width: 72%; margin-inline: auto; }
-  .more li a { flex-direction: column; gap: 8px; }
-  .what { text-align: left; }
 }
 </style>
