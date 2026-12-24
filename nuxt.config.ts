@@ -11,7 +11,9 @@ export default defineNuxtConfig({
     '@fontsource-variable/onest/wght.css',
     '@fontsource-variable/sofia-sans-extra-condensed/wght.css',
     '~/assets/main.css',
+    '~/assets/moves.css',
   ],
+  experimental: { viewTransition: true },
   runtimeConfig: { public: { siteUrl } },
   app: {
     head: {

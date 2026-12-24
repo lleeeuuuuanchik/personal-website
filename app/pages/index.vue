@@ -1,28 +1,12 @@
 <script setup lang="ts">
-import displayFont from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2?url'
 import { featured, projects } from '~/data/projects'
 
-const telegram = 'https://t.me/lleeeuuuuanchik'
 const title = 'Леван Лазаров — дизайнер и фулстак-разработчик'
 const description = 'Проектирую интерфейсы и сам довожу их до запуска: дизайн, фронтенд на Vue и Nuxt, бэкенд. 15 проектов: клиники, магазины, ИИ-сервисы.'
 const { siteUrl } = useRuntimeConfig().public
 
-useSeoMeta({
-  title,
-  description,
-  ogTitle: title,
-  ogDescription: description,
-  ogType: 'profile',
-  ogLocale: 'ru_RU',
-  twitterCard: 'summary_large_image',
-  // Абсолютные адреса появляются, когда задан NUXT_PUBLIC_SITE_URL
-  ...(siteUrl && { ogUrl: `${siteUrl}/`, ogImage: `${siteUrl}/og.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
-})
+usePageSeo(title, description, '/', 'profile')
 useHead({
-  link: [
-    { rel: 'preload', as: 'font', type: 'font/woff2', href: displayFont, crossorigin: '' },
-    ...(siteUrl ? [{ rel: 'canonical' as const, href: `${siteUrl}/` }] : []),
-  ],
   script: [{
     type: 'application/ld+json',
     innerHTML: JSON.stringify({
@@ -34,7 +18,7 @@ useHead({
         'alternateName': 'Levan Lazarov',
         'jobTitle': 'Дизайнер и фулстак-разработчик',
         'telephone': '+79631798877',
-        'sameAs': [telegram],
+        'sameAs': [TELEGRAM],
         ...(siteUrl && { url: `${siteUrl}/` }),
       },
     }),
@@ -62,54 +46,18 @@ const palettes = [
 const palette = ref(0)
 const colors = computed(() => palettes[palette.value]!)
 
+// Проект, который сейчас раскрывается в страницу
+const flying = useFlying()
+const name = (shot: string | undefined, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
+
 // Список выше экрана, поэтому он прилипает нижним краем: для этого нужна его высота
 const more = useTemplateRef('more')
 const tall = ref(1e6)
-// Высота футера: ровно столько список стоит на месте, пока его накрывают
-const contact = useTemplateRef('contact')
-const foot = ref(0)
 onMounted(() => {
-  const size = new ResizeObserver(() => {
-    tall.value = more.value?.offsetHeight ?? 1e6
-    foot.value = contact.value?.offsetHeight ?? 0
-  })
+  const size = new ResizeObserver(() => { tall.value = more.value?.offsetHeight ?? 1e6 })
   size.observe(more.value!)
-  size.observe(contact.value!)
   onBeforeUnmount(() => size.disconnect())
 })
-
-// Логотип крутится сам, а под указателем плавно тормозит лицом к зрителю
-const TURN = 4500
-const strip = useTemplateRef('strip')
-const turning = () => strip.value?.getAnimations()[0]
-let braking = 0
-function face() {
-  const turn = turning()
-  if (!turn) return
-  cancelAnimationFrame(braking)
-  turn.pause()
-  const from = Number(turn.currentTime) % TURN
-  if (!from) return
-  const left = TURN - from
-  // Рядом с лицом просто гасим текущую скорость, издалека сначала ускоряемся
-  const time = Math.min(left * 2, 500 + left * 0.16)
-  const start = performance.now()
-  const brake = (now: number) => {
-    const t = Math.min(Math.max(now - start, 0) / time, 1)
-    turn.currentTime = t < 1 ? from + left * (1 - (1 - t) ** 2) : 0
-    if (t < 1) braking = requestAnimationFrame(brake)
-  }
-  braking = requestAnimationFrame(brake)
-}
-/** Касание тоже даёт фокус, но останавливать логотип должен только фокус с клавиатуры */
-function keyFocus(e: FocusEvent) {
-  if ((e.target as Element).matches(':focus-visible')) face()
-}
-function spin() {
-  cancelAnimationFrame(braking)
-  turning()?.play()
-}
-onBeforeUnmount(() => cancelAnimationFrame(braking))
 
 // Превью едет за указателем. Пока на экране есть футер, оно спрятано
 const hovered = ref(-1)
@@ -153,26 +101,15 @@ watch(active, (i, was) => {
 onMounted(() => {
   // Запас сверху на дугу футера
   const seen = new IntersectionObserver(([entry]) => { covered.value = entry!.isIntersecting }, { rootMargin: '0px 0px 100px 0px' })
-  seen.observe(contact.value!)
+  seen.observe(document.getElementById('contact')!)
   onBeforeUnmount(() => seen.disconnect())
 })
 onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-  <div id="top" :style="{ '--foot': `${foot}px` }">
+  <div class="home">
     <HelloIntro />
-    <header class="top">
-      <a
-        class="logo" href="#top" aria-label="Леван Лазаров, наверх"
-        @pointerenter="face" @focus="keyFocus" @pointerleave="spin" @blur="spin"
-      ><img ref="strip" src="~/assets/logo.webp" alt="" width="4032" height="56"></a>
-      <nav aria-label="Основная">
-        <a href="#work">Проекты</a>
-        <a href="#about">Обо мне</a>
-        <a href="#contact">Контакты</a>
-      </nav>
-    </header>
     <div class="follow">
       <section class="hero" :style="{ '--hero-bg': colors.bg, '--hero-name': colors.name, '--hero-text': colors.text }">
         <div class="hero-text">
@@ -210,15 +147,15 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
           :style="{ '--bg': p.bg, '--fg': p.ink, '--i': i }"
         >
           <p class="tab">{{ p.kind }}</p>
-          <div class="sheet-body">
+          <div class="sheet-body" :style="name(p.shot, 'sheet')">
             <div class="sheet-text">
-              <h3>{{ p.name }}</h3>
+              <h3 :style="name(p.shot, 'title')">{{ p.name }}</h3>
               <p>{{ p.about }}</p>
-              <a class="open" :href="p.url" target="_blank" rel="noopener" :aria-label="`Открыть сайт ${p.name}`">Открыть сайт</a>
+              <NuxtLink class="open" :to="`/work/${p.shot}`" :aria-label="`Смотреть проект ${p.name}`">Смотреть проект</NuxtLink>
             </div>
             <img
               :src="`/work/${p.shot}.webp`" :srcset="`/work/${p.shot}-800.webp 800w, /work/${p.shot}.webp 1600w`"
-              sizes="(max-width: 760px) 92vw, 57vw" :alt="`Главная страница ${p.name}`" width="1280" height="800" loading="lazy"
+              sizes="(max-width: 760px) 92vw, 57vw" :alt="`Главная страница ${p.name}`" width="1280" height="800" loading="lazy" :style="name(p.shot, 'shot')"
             >
           </div>
         </article>
@@ -245,54 +182,24 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       </section>
     </main>
 
-    <footer id="contact" ref="contact" class="contact">
-      <!-- Готовим за полтора экрана до футера, чтобы падение началось сразу -->
-      <LazyToyPile :hydrate-on-visible="{ rootMargin: '150% 0px' }" />
-      <h2>Есть задача?</h2>
-      <div class="contact-row">
-        <a class="key" :href="telegram" target="_blank" rel="noopener">
-          <img src="/img/keycap.webp" alt="" width="480" height="480" loading="lazy">
-          <span>Нажмите&nbsp;на&nbsp;Л, откроется Телеграм</span>
-        </a>
-        <address>
-          <a :href="telegram" target="_blank" rel="noopener">@lleeeuuuuanchik</a>
-          <a href="tel:+79631798877">+7 963 179-88-77</a>
-        </address>
-      </div>
-    </footer>
   </div>
 </template>
 
 <style scoped>
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .82; text-wrap: balance; }
 
-/* Первый экран едет вместе со скроллом ровно один экран, пока его накрывает следующий блок */
-.follow { --screen: max(100svh, 520px); height: calc(var(--screen) * 2); margin-bottom: calc(var(--screen) * -1); }
 main { position: relative; background: var(--paper); }
 /* Запас высотой с футер: список стоит на месте, пока его накрывает футер */
 main::after { content: ''; display: block; height: var(--foot); }
-.hero { position: sticky; top: 0; height: var(--screen); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; user-select: none; background: var(--hero-bg); color: var(--hero-text); transition: background-color .6s var(--ease), color .6s var(--ease); }
-/* Шапка всегда на экране: белый ободок логотипа и тёмная плашка читаются на любом фоне */
-.top { position: fixed; z-index: 6; top: 12px; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--edge); pointer-events: none; }
-.top a { pointer-events: auto; text-decoration: none; }
-/* Лента из 72 кадров полного оборота, рендер в blender/logo.py. Лежит в assets: имя с хешем, старая лента не застрянет в кэше */
-.logo { flex: none; width: 56px; height: 56px; overflow: hidden; }
-.logo img { max-width: none; animation: turn 4500ms steps(72) infinite; }
-@keyframes turn { to { transform: translateX(-100%); } }
-.top nav { display: flex; gap: 4px; padding: 6px; border-radius: 16px; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 1px rgb(230 232 236 / .16); font-size: 16px; font-weight: 500; line-height: 20px; white-space: nowrap; }
-.top nav a { padding: 8px 14px; border-radius: 10px; transition: background-color .25s, color .25s; }
-.top nav a:hover { background: rgb(230 232 236 / .14); }
-.top nav a:last-child { background: var(--paper); color: var(--ink); }
-.top nav a:last-child:hover { background: var(--tomato); }
+.hero { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; user-select: none; background: var(--hero-bg); color: var(--hero-text); transition: background-color .6s var(--ease), color .6s var(--ease); }
 .hero-text { --size: min(30vw, 44svh, (100svh - 96px - clamp(32px, 6vw, 96px)) / 1.8); padding: 0 var(--edge) calc(clamp(32px, 6vw, 96px) + 16px); }
 /* Кегль считается от имени: строка ровно в ширину «Леван», на телефоне в ширину «Лазаров» */
 .role { width: max-content; font: 900 calc(var(--size) * var(--role, .1715)) / .9 var(--display); text-transform: uppercase; margin-bottom: calc(var(--size) * .06); }
 h1 { font-size: var(--size); line-height: .78; letter-spacing: -.01em; margin-left: -.02em; color: var(--hero-name); transition: color .6s var(--ease); }
 h1 span { display: block; }
 /* Дуга: следующий блок выпукло заходит на предыдущий */
-.about, .contact { --arc: clamp(32px, 6vw, 96px); }
-.about::before, .contact::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }
+.about { --arc: clamp(32px, 6vw, 96px); }
+.about::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }
 
 /* Обо мне */
 .about { position: relative; overflow-x: clip; background: var(--paper); padding: clamp(96px, 14vw, 220px) var(--edge); }
@@ -340,7 +247,9 @@ dd { margin-top: 16px; max-width: 28ch; font-size: clamp(17px, 1.3vw, 21px); lin
 h3 { font-size: clamp(56px, 7.8vw, 150px); overflow-wrap: anywhere; }
 .sheet-text p { margin: 28px 0 32px; max-width: 34ch; font-size: clamp(18px, 1.4vw, 22px); }
 .open { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 26px; font-weight: 500; text-decoration: none; background: var(--fg); color: var(--bg); transition: transform .35s var(--ease); }
-.open:hover { transform: translateX(8px); }
+/* Нажимается вся карточка */
+.open::after { content: ''; position: absolute; inset: 40px 0 0; }
+.sheet:hover .open { transform: translateX(8px); }
 .sheet-body img { height: auto; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; border-radius: 12px 0 0 12px; }
 
 /* Список */
@@ -363,26 +272,8 @@ h3 { font-size: clamp(56px, 7.8vw, 150px); overflow-wrap: anywhere; }
 .slide { height: 100%; display: grid; place-items: center; background: var(--tomato); font: 900 80px / 1 var(--display); text-transform: uppercase; }
 .slide img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 
-/* Контакты */
-.contact { position: relative; margin-top: calc(var(--foot) * -1); padding: clamp(32px, 3.6vw, 64px) var(--edge) clamp(190px, 25svh, 280px); background: var(--ink); color: var(--paper); }
-.contact h2 { font-size: 13vw; white-space: nowrap; }
-.contact h2, .contact-row { position: relative; pointer-events: none; }
-.contact-row a { pointer-events: auto; }
-.contact-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px 40px; margin-top: clamp(16px, 2vw, 32px); }
-.key { display: flex; align-items: center; gap: 24px; text-decoration: none; }
-.key img { width: clamp(112px, 11vw, 180px); height: auto; transition: transform .16s var(--ease); }
-.key:hover img { transform: translateY(6px); }
-.key:active img { transform: translateY(16px) scaleY(.92); }
-.key span { max-width: 14ch; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; }
-address { display: grid; gap: 12px; font-style: normal; font-size: clamp(22px, 2.6vw, 40px); font-weight: 500; letter-spacing: -.02em; }
-address a { text-underline-offset: .2em; text-decoration-thickness: 2px; text-decoration-color: rgb(230 232 236 / .3); transition: text-decoration-color .25s; }
-address a:hover { text-decoration-color: var(--tomato); }
-
 @media (max-width: 760px) {
   .role { --role: .243; }
-  .top nav { gap: 0; font-size: min(15px, 4.2vw); }
-  .top nav a { padding-inline: min(12px, 2.4vw); }
-  .contact h2 { font-size: 24vw; white-space: normal; }
   .statement { font-size: 15.2vw; }
   .note { margin-left: 0; }
   dl { grid-template-columns: 1fr; margin-inline: 4px; }

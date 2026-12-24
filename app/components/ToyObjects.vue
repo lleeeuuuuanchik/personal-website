@@ -48,6 +48,12 @@ async function start() {
   const host = el.parentElement!
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  // Видеокарта занята переходом между страницами, сцену собираем после него
+  let gone = false
+  cleanup = () => { gone = true }
+  await landing.settled
+  if (gone) return
+
   const stage = createStage(el, 2)
   const { renderer, scene, camera, halfH } = stage
   const abort = new AbortController()
@@ -59,6 +65,7 @@ async function start() {
     cancelAnimationFrame(frame)
     clearTimeout(hush)
     renderer.dispose()
+    renderer.forceContextLoss()
   }
 
   await breathe()
@@ -162,6 +169,7 @@ async function start() {
     },
     keycap: () => {
       emit('palette')
+      clack()
       burst()
     },
   }
@@ -259,6 +267,8 @@ async function start() {
   }, { signal, passive: true })
 
   const step = new Vector3()
+  /** Пары, которые уже касаются: стучат только в момент встречи */
+  const near = new Set<number>()
   function simulate(dt: number) {
     for (const body of toys) {
       if (body === held) {
@@ -271,7 +281,10 @@ async function start() {
       if (body !== held) {
         for (const [axis, half] of [['x', stage.halfW], ['y', halfH]] as const) {
           const limit = Math.max(half - body.radius * 0.8, 0)
-          if (Math.abs(body.pos[axis]) > limit && body.pos[axis] * body.vel[axis] > 0) body.vel[axis] *= -0.6
+          if (Math.abs(body.pos[axis]) > limit && body.pos[axis] * body.vel[axis] > 0) {
+            if (Math.abs(body.vel[axis]) > 2) knock(Math.abs(body.vel[axis]) / 14, body.pos.x / stage.halfW)
+            body.vel[axis] *= -0.6
+          }
         }
       }
       body.spin.x += (-body.vel.y * 1.2 - body.turn.x * 18) * dt
@@ -287,8 +300,15 @@ async function start() {
         const b = toys[j]!
         step.copy(b.pos).sub(a.pos)
         const gap = a.radius + b.radius - step.length()
-        if (gap <= 0) continue
-        step.normalize().multiplyScalar(gap * 60 * dt)
+        if (gap <= 0) {
+          near.delete(i * 3 + j)
+          continue
+        }
+        step.normalize()
+        const hit = a.vel.dot(step) - b.vel.dot(step)
+        if (hit > 1.5 && !near.has(i * 3 + j)) knock(hit / 14, a.pos.x / stage.halfW)
+        near.add(i * 3 + j)
+        step.multiplyScalar(gap * 60 * dt)
         if (a !== held) a.vel.sub(step)
         if (b !== held) b.vel.add(step)
       }

@@ -1,0 +1,54 @@
+/*
+ * Переходы между страницами, вид перехода выбирает plugins/moves.client.ts.
+ * Страницы целиком двигаются только через transform и opacity: их считает видеокарта, без рывков.
+ */
+.top { view-transition-name: top; }
+::view-transition-group(top) { z-index: 10; }
+::view-transition-old(top) { display: none; }
+::view-transition-new(top) { animation: none; }
+
+/* Обычный: старый лист чуть подпрыгивает и падает с наклоном, новая страница подъезжает из глубины */
+[data-move='page']::view-transition { background: var(--ink); }
+[data-move='page']::view-transition-old(root) {
+  z-index: 1;
+  clip-path: inset(0 round 20px);
+  transform-origin: 50% 100%;
+  mix-blend-mode: normal;
+  animation: fall .9s both;
+}
+[data-move='page']::view-transition-new(root) { mix-blend-mode: normal; animation: approach 1.1s cubic-bezier(.16, 1, .3, 1) .12s both; }
+@keyframes fall {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  26% { transform: translateY(-2.5vh) scale(.95) rotate(-.8deg); animation-timing-function: cubic-bezier(.5, 0, .9, .55); }
+  100% { transform: translateY(125vh) scale(.92) rotate(9deg); }
+}
+@keyframes approach { from { transform: translateY(5vh) scale(.9); opacity: .35; } }
+
+/* Первый экран новой страницы собирается, пока старая падает */
+[data-arrived='page'] :is(.cover, .hero-text) > :is(h1, p, div, a),
+[data-arrived='page'] .cover > img { animation: settle .9s cubic-bezier(.16, 1, .3, 1) .38s backwards; }
+[data-arrived='page'] :is(.cover, .hero-text) > :nth-child(2) { animation-delay: .46s; }
+[data-arrived='page'] .cover > :nth-child(3) { animation-delay: .54s; }
+@keyframes settle { from { transform: translateY(90px); opacity: 0; } }
+
+/* Карточка: лист растёт до целой страницы, заголовок и снимок перелетают на свои места */
+[data-move='card']::view-transition-group(*) { animation-duration: .85s; animation-timing-function: cubic-bezier(.65, 0, .1, 1); }
+[data-move='card']::view-transition-group(title) { z-index: 2; }
+[data-move='card']::view-transition-group(shot) { z-index: 1; }
+[data-move='card']::view-transition-image-pair(sheet) { background: var(--fly); border-radius: 20px; overflow: clip; animation: square .85s cubic-bezier(.65, 0, .1, 1) both; }
+[data-move='card'][data-way='back']::view-transition-image-pair(sheet) { animation-direction: reverse; }
+@keyframes square { to { border-radius: 0; } }
+/* Тексты листа не наезжают друг на друга: старые гаснут сразу, новые проявляются под конец */
+[data-move='card']::view-transition-old(sheet), [data-move='card']::view-transition-new(sheet) { height: 100%; object-fit: cover; object-position: 0 0; mix-blend-mode: normal; }
+[data-move='card']::view-transition-old(sheet) { animation: hide .16s ease-out both; }
+[data-move='card']::view-transition-new(sheet) { animation: show .4s ease-out .45s both; }
+/* Заголовок и снимок одни и те же, поэтому без наплыва: двойного изображения нет */
+[data-move='card']::view-transition-old(title) { display: none; }
+[data-move='card']::view-transition-new(title) { height: 100%; width: auto; animation: none; }
+[data-move='card']::view-transition-old(shot), [data-move='card']::view-transition-new(shot) { height: 100%; object-fit: cover; object-position: 0 0; animation: none; mix-blend-mode: normal; }
+/* Страница позади листа отходит назад, на возврате выходит обратно */
+[data-move='card']::view-transition { background: var(--paper); }
+[data-move='card']::view-transition-old(root) { animation: hide .5s ease-in .2s both; mix-blend-mode: normal; }
+[data-move='card']::view-transition-new(root) { animation: show .45s ease-out .3s both; mix-blend-mode: normal; }
+@keyframes hide { to { opacity: 0; } }
+@keyframes show { from { opacity: 0; } }

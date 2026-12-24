@@ -5,7 +5,7 @@
   --line: rgb(21 22 26 / .16);
   --tomato: #ff4a26;
   --edge: clamp(16px, 2.2vw, 40px);
-  --display: 'Sofia Sans Extra Condensed Variable', Impact, sans-serif;
+  --display: 'Sofia Sans Extra Condensed Variable', Impact, system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -22,7 +22,50 @@ a { color: inherit; }
 img { display: block; max-width: 100%; }
 ul { list-style: none; padding: 0; }
 :focus-visible { outline: 3px solid var(--tomato); outline-offset: 4px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .82; text-wrap: balance; }
 ::selection { background: var(--tomato); color: var(--ink); }
+
+/* Дуга: блок выпукло заходит на предыдущий */
+.arc { --arc: clamp(32px, 6vw, 96px); position: relative; background: var(--paper); }
+.arc::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }
+
+/* Первый экран едет вместе со скроллом ровно один экран, пока его накрывает следующий блок */
+.follow { --screen: max(100svh, 520px); height: calc(var(--screen) * 2); margin-bottom: calc(var(--screen) * -1); }
+.follow > section { position: sticky; top: 0; height: var(--screen); }
+
+/* Первый экран внутренних страниц */
+.cover { padding: clamp(112px, 11vw, 200px) var(--edge) calc(clamp(32px, 6vw, 96px) + clamp(40px, 5vw, 88px)); }
+.cover h1 { font-size: clamp(80px, 17vw, 330px); }
+.cover-lead { margin-top: clamp(24px, 3vw, 48px); max-width: 34ch; font-size: clamp(20px, 2vw, 32px); font-weight: 500; line-height: 1.3; }
+
+/* Главная кнопка: форма надувается по наведению и пружинит. --r половина высоты, --face цвет, --m запас вокруг формы */
+.button { --r: 26px; --face: var(--ink); --m: 12px; --spring: .35s cubic-bezier(.31, .32, .38, 2.2);
+  --rest: shape(from calc(var(--m) + var(--r)) var(--m),
+    curve to var(--m) 50% with calc(var(--m) + var(--r) * .45) var(--m) / var(--m) calc(var(--m) + var(--r) * .45),
+    curve to calc(var(--m) + var(--r)) calc(100% - var(--m)) with var(--m) calc(100% - var(--m) - var(--r) * .45) / calc(var(--m) + var(--r) * .45) calc(100% - var(--m)),
+    curve to calc(100% - var(--m) - var(--r)) calc(100% - var(--m)) with 50% calc(100% - var(--m)) / 50% calc(100% - var(--m)),
+    curve to calc(100% - var(--m)) 50% with calc(100% - var(--m) - var(--r) * .45) calc(100% - var(--m)) / calc(100% - var(--m)) calc(100% - var(--m) - var(--r) * .45),
+    curve to calc(100% - var(--m) - var(--r)) var(--m) with calc(100% - var(--m)) calc(var(--m) + var(--r) * .45) / calc(100% - var(--m) - var(--r) * .45) var(--m),
+    curve to calc(var(--m) + var(--r)) var(--m) with 50% var(--m) / 50% var(--m), close);
+  --puff: calc(var(--r) * .24);
+  --over: shape(from calc(var(--m) + var(--r) * .8) calc(var(--m) - 1px),
+    curve to calc(var(--m) - var(--puff) * .7) 50% with calc(var(--m) + var(--r) * .2) calc(var(--m) + 1px) / calc(var(--m) - var(--puff) * .7) calc(var(--m) + var(--r) * .4),
+    curve to calc(var(--m) + var(--r) * .8) calc(100% - var(--m) + 1px) with calc(var(--m) - var(--puff) * .7) calc(100% - var(--m) - var(--r) * .4) / calc(var(--m) + var(--r) * .2) calc(100% - var(--m) - 1px),
+    curve to calc(100% - var(--m) - var(--r) * .8) calc(100% - var(--m) + 1px) with 40% calc(100% - var(--m) + var(--puff)) / 60% calc(100% - var(--m) + var(--puff)),
+    curve to calc(100% - var(--m) + var(--puff) * .7) 50% with calc(100% - var(--m) - var(--r) * .2) calc(100% - var(--m) - 1px) / calc(100% - var(--m) + var(--puff) * .7) calc(100% - var(--m) - var(--r) * .4),
+    curve to calc(100% - var(--m) - var(--r) * .8) calc(var(--m) - 1px) with calc(100% - var(--m) + var(--puff) * .7) calc(var(--m) + var(--r) * .4) / calc(100% - var(--m) - var(--r) * .2) calc(var(--m) + 1px),
+    curve to calc(var(--m) + var(--r) * .8) calc(var(--m) - 1px) with 60% calc(var(--m) - var(--puff)) / 40% calc(var(--m) - var(--puff)), close);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; height: calc(var(--r) * 2); padding: 0 28px; border-radius: var(--r); font-weight: 500; text-decoration: none; color: var(--paper); transition: scale var(--spring), color .25s; }
+.button::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--face); transition: clip-path var(--spring), background-color .25s; }
+@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+  .button::before { inset: calc(var(--m) * -1); border-radius: 0; clip-path: var(--rest); }
+}
+@media (hover: hover) {
+  .button:hover { --face: #2b4bf2; scale: 1.05; }
+  .button:hover::before { clip-path: var(--over); }
+}
+.button:active { scale: .95; }
+.button:active::before { clip-path: var(--rest); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

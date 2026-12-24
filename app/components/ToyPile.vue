@@ -41,7 +41,21 @@ async function start() {
     abort.abort()
     cancelAnimationFrame(frame)
     renderer.dispose()
+    renderer.forceContextLoss()
   }
+
+  // На новой странице ждём, пока до футера останется полтора экрана, и конца перехода
+  await new Promise<void>((resolve) => {
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry!.isIntersecting) return
+      near.disconnect()
+      resolve()
+    }, { rootMargin: '150% 0px' })
+    near.observe(host)
+    signal.addEventListener('abort', () => near.disconnect())
+  })
+  await landing.settled
+  if (signal.aborted) return
 
   let radius = 1
   /** Верх футера в координатах сцены: выше предметы не утащить */
@@ -160,6 +174,11 @@ async function start() {
           const dy = b.y - a.y
           const d = Math.hypot(dx, dy) || 0.001
           if (d >= push) continue
+          if (!pass) {
+            // Скорость сближения: лежащие рядом предметы молчат
+            const hit = ((a.x - a.px - b.x + b.px) * dx + (a.y - a.py - b.y + b.py) * dy) / d / radius
+            if (hit > 0.045) knock(hit * 2, a.x / stage.halfW)
+          }
           a.touching = b.touching = true
           const still = fixed(a)
           const other = fixed(b)
@@ -181,7 +200,10 @@ async function start() {
           const fall = a.y - a.py
           a.y = floor
           a.touching = true
-          if (fall < -0.02) a.py = a.y + fall * 0.35
+          if (fall < -0.02) {
+            a.py = a.y + fall * 0.35
+            knock(-fall * 12, a.x / stage.halfW)
+          }
           a.px += (a.x - a.px) * 0.12 // трение о пол: где упал, там и лежит
         }
       }

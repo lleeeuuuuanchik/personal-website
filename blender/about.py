@@ -1,6 +1,6 @@
-"""Stills for the "about" block: three card objects and small ones that sit inside the headline.
+"""Stills for the "about" block (three card objects and small ones inside the headline) and for the services page.
 Run after pile.py: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/about.py
-Then for each png in blender/out/about: cwebp -q 84 -alpha_q 90 NAME.png -o public/img/about/NAME.webp
+Then for each png in blender/out/about and blender/out/services: cwebp -q 84 -alpha_q 90 NAME.png -o public/img/FOLDER/NAME.webp
 """
 import sys
 from pathlib import Path
@@ -67,6 +67,35 @@ for z in (-0.66, 0.66):
 for x in (-0.24, 0.24):
     add(ball('eye', 0.2, (x, -0.66, 0), (1, 0.6, 1)), WHITE, server)
     add(ball('pupil', 0.105, (x + 0.05, -0.77, 0.03), (1, 0.5, 1)), DARK, server)
+
+# Shop: a paper bag that looks at the menu
+bag = root('bag')
+PINK = material('pink', 'FFB5D2', 0.45)
+add(rounded_box('sack', (1.5, 0.8, 1.55), 0.12, (0, 0, -0.3)), PINK, bag)
+add(rounded_box('fold', (1.56, 0.86, 0.2), 0.07, (0, 0, 0.46)), TOMATO, bag)
+for y in (-0.3, 0.3):
+    tube('grip', [(0.36 * math.cos(math.pi * i / 16), y, 0.52 + 0.5 * math.sin(math.pi * i / 16)) for i in range(17)], 0.06, DARK, bag)
+for x in (-0.25, 0.25):
+    add(ball('eye', 0.2, (x, -0.42, -0.12), (1, 0.6, 1)), WHITE, bag)
+    add(ball('pupil', 0.105, (x + 0.05, -0.53, -0.1), (1, 0.5, 1)), DARK, bag)
+add(arc('smile', 0.2, 0.16, -0.42, 0.04, -0.41, 1.17, 0.66), DARK, bag)
+
+# Fixes: a spanner
+wrench = root('wrench')
+STEEL = material('steel', 'C9CED8', 0.25, 0.4)
+jaw = [(0.62 * math.cos(math.radians(a)), 0.72 + 0.62 * math.sin(math.radians(a))) for a in range(125, 416, 12)]
+jaw += [(0.24, 1.2), (0.24, 0.78), (0, 0.62), (-0.24, 0.78), (-0.24, 1.2)]
+add(plate('jaw', fillet(jaw, 0.06, 3), 0.13, 0.07), STEEL, wrench)
+add(rounded_box('shaft', (0.42, 0.3, 1.5), 0.12, (0, 0, -0.45)), STEEL, wrench)
+add(rounded_box('sleeve', (0.54, 0.42, 0.98), 0.17, (0, 0, -0.72)), TOMATO, wrench)
+
+S = OUT + 'services/'
+show({small['rocket']: ((0, 0, 0), (0, 0, 0), 1)}, 480, 480, 2.5, S + 'landing.png')
+show({window: ((-0.1, 0.1, 0.1), (8, 0, -24), 1), cursor: ((0.8, -1.2, -0.55), (0, -10, 14), 0.6)}, 480, 480, 2.75, S + 'company.png')
+show({bag: ((0, 0, 0), (10, 0, -24), 1)}, 480, 480, 2.6, S + 'shop.png')
+show({server: ((0, 0, 0), (16, 0, -28), 1)}, 480, 480, 2.75, S + 'service.png')
+show({bezier: ((0, 0, 0), (10, 0, -20), 1)}, 480, 480, 2.7, S + 'design.png')
+show({wrench: ((0, 0, -0.05), (0, 38, -16), 1)}, 480, 480, 2.8, S + 'fixes.png')
 
 A = OUT + 'about/'
 show({small['pencil']: ((0, 0, 0), (0, 0, 0), 1)}, 320, 320, 2.5, A + 'pencil.png')

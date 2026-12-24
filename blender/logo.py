@@ -2,6 +2,7 @@
 Run: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/logo.py
 Then: ffmpeg -y -i blender/out/logo_%02d.png -vf tile=72x1 -frames:v 1 blender/out/logo.png && cwebp -q 76 blender/out/logo.png -o app/assets/logo.webp
       ffmpeg -y -i blender/out/logo_00.png -frames:v 1 -vf scale=96:-1 public/icon.png
+      cwebp -q 84 blender/out/portrait.png -o public/img/portrait.webp
 """
 import sys
 from pathlib import Path
@@ -25,3 +26,7 @@ for x in (-0.16, 0.44):
 scene.cycles.samples = 48
 for i in range(FRAMES):
     show({logo: ((0, 0, 0), (8, 0, -14 + 360 * i / FRAMES), 1)}, 112, 112, 2.5, f'{OUT}logo_{i:02d}.png')
+
+# Большой портрет для страницы «Обо мне», пока нет фото
+scene.cycles.samples = 96
+show({logo: ((0, 0, 0), (8, 0, -14), 1)}, 900, 900, 2.5, OUT + 'portrait.png')
