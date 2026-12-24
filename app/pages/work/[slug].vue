@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { featured } from '~/data/projects'
+import { services } from '~/data/services'
 
 const slug = String(useRoute().params.slug)
 const index = featured.findIndex(p => p.shot === slug)
@@ -7,10 +8,11 @@ if (index < 0) throw createError({ status: 404, fatal: true })
 const project = featured[index]!
 const host = new URL(project.url).hostname
 const next = featured[(index + 1) % featured.length]!
+const similar = services.filter(s => s.examples.includes(slug))
 
-usePageSeo(`${project.name}, ${project.kind.replace(/^[А-Я](?=[а-я])/, c => c.toLowerCase())} | Леван Лазаров`, project.lead, `/work/${slug}`, 'website', [
-  { '@type': 'CreativeWork', 'name': project.name, 'description': project.lead, 'url': project.url, 'contributor': PERSON },
-])
+usePageSeo(`${project.title} | Леван Лазаров`, project.lead, `/work/${slug}`, 'website', [
+  { '@type': 'CreativeWork', 'name': project.name, 'description': project.lead, 'url': project.url, 'keywords': project.stack.join(', '), 'contributor': PERSON },
+], [[project.name, `/work/${slug}`]])
 
 const flying = useFlying()
 const name = (shot: string, part: string) => flying.value === shot ? { viewTransitionName: part } : undefined
@@ -69,6 +71,10 @@ const story = project.story && [['Задача', project.story.task], ['Что �
         <h2>На&nbsp;чём</h2>
         <ul><li v-for="s in project.stack" :key="s" @pointerdown="clack">{{ s }}</li></ul>
         <p>Работал в&nbsp;команде</p>
+        <p class="similar">
+          Нужно похожее?
+          <template v-for="(s, i) in similar" :key="s.id">{{ i ? ', ' : ' ' }}<NuxtLink :to="`/services/${s.id}`">{{ s.h1 }}</NuxtLink></template>
+        </p>
       </section>
     </main>
 
@@ -155,6 +161,7 @@ dd { margin: 10px 0 0; max-width: 40ch; font-size: clamp(17px, 1.25vw, 21px); li
 .made li:hover { translate: 0 calc(var(--deep) * .4); }
 .made li:active { translate: 0 var(--deep); box-shadow: 0 0 0 #b9bdc7; }
 .made p { margin-top: clamp(32px, 3vw, 56px); font-size: clamp(18px, 1.5vw, 24px); color: var(--muted); }
+.made .similar { margin-top: 12px; color: var(--ink); }
 /* Следующий лист выглядывает снизу, под курсором поднимается */
 .next { display: block; height: clamp(300px, 34vw, 600px); padding: 24px var(--edge) 0; overflow: clip; text-decoration: none; }
 .next-body { position: relative; display: block; height: 100%; padding: clamp(24px, 3vw, 56px); border-radius: 20px 20px 0 0; background: var(--bg); color: var(--fg); overflow: hidden; transition: transform .5s var(--ease); }

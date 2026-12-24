@@ -13,7 +13,8 @@ export default defineNuxtConfig({
     '~/assets/main.css',
     '~/assets/moves.css',
   ],
-  experimental: { viewTransition: true },
+  // Адреса со слэшем на конце: без него хостинг отвечает переадресацией
+  experimental: { viewTransition: true, defaults: { nuxtLink: { trailingSlash: 'append' } } },
   runtimeConfig: { public: { siteUrl } },
   app: {
     head: {

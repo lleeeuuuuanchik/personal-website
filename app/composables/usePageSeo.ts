@@ -24,6 +24,8 @@ export const serviceSchema = (s: Service) => ({
  */
 export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website', schema: object[] = [], crumbs = [[title.split(/ \||, /)[0]!, path]]) {
   const { siteUrl } = useRuntimeConfig().public
+  // Хостинг отдаёт страницы только со слэшем на конце, без него отвечает переадресацией
+  const full = (to: string) => siteUrl + to.replace(/\/?$/, '/')
   useSeoMeta({
     title,
     description,
@@ -33,7 +35,7 @@ export function usePageSeo(title: string, description: string, path: string, typ
     ogLocale: 'ru_RU',
     ogSiteName: 'Леван Лазаров',
     twitterCard: 'summary_large_image',
-    ...(siteUrl && { ogUrl: siteUrl + path, ogImage: `${siteUrl}/og${path === '/' ? '' : path}.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
+    ...(siteUrl && { ogUrl: full(path), ogImage: `${siteUrl}/og${path === '/' ? '' : path}.jpg`, ogImageWidth: 1200, ogImageHeight: 630 }),
   })
   if (!siteUrl) return
 
@@ -57,12 +59,12 @@ export function usePageSeo(title: string, description: string, path: string, typ
     ...(path === '/' ? [] : [{
       '@type': 'BreadcrumbList',
       'itemListElement': [['Главная', '/'], ...crumbs].map(([name, to], i) => ({
-        '@type': 'ListItem', 'position': i + 1, name, 'item': siteUrl + to,
+        '@type': 'ListItem', 'position': i + 1, name, 'item': full(to!),
       })),
     }]),
   ]
   useHead({
-    link: [{ rel: 'canonical', href: siteUrl + path }],
+    link: [{ rel: 'canonical', href: full(path) }],
     script: [{
       type: 'application/ld+json',
       innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('"#levan"', `"${id}"`).replaceAll('<', '\\u003c'),

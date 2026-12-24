@@ -29,7 +29,7 @@ const link = computed(() => {
 <template>
   <section class="order">
     <h2>Прикинем заказ</h2>
-    <form class="panel" :style="{ '--bg': current.bg, '--fg': current.ink ?? 'var(--ink)' }" @submit.prevent @change="clack">
+    <form class="panel" :style="{ '--panel': current.bg, '--on-panel': current.ink ?? 'var(--ink)' }" @submit.prevent @change="clack">
       <fieldset class="kinds">
         <legend class="sr">Что делаем</legend>
         <label v-for="s in services" :key="s.id">
@@ -70,10 +70,13 @@ const link = computed(() => {
 </template>
 
 <style scoped>
+/* Переходят сами переменные, поэтому фон, текст и плашки перекрашиваются вместе. Своих переходов цвета внутри панели быть не должно, иначе они отстают */
+@property --panel { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --on-panel { syntax: '<color>'; inherits: true; initial-value: #15161a; }
 .order { margin-top: clamp(96px, 12vw, 208px); }
 h2 { margin-bottom: clamp(24px, 3vw, 56px); font-size: clamp(56px, 13vw, 240px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.panel { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: clamp(28px, 3.4vw, 60px) clamp(24px, 4vw, 72px); padding: clamp(16px, 2vw, 36px); border-radius: clamp(28px, 3.4vw, 60px); background: var(--bg); color: var(--fg); transition: background-color .45s, color .45s; }
+.panel { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: clamp(28px, 3.4vw, 60px) clamp(24px, 4vw, 72px); padding: clamp(16px, 2vw, 36px); border-radius: clamp(28px, 3.4vw, 60px); background: var(--panel); color: var(--on-panel); transition: --panel .35s, --on-panel .35s; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 label { position: relative; cursor: pointer; }
 input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -81,18 +84,18 @@ input:focus-visible + span { outline: 3px solid currentColor; outline-offset: 3p
 
 /* Услуги: выбранная закрашена, как и нажатые слова, её предмет подрастает */
 .kinds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.kinds span { display: grid; justify-items: center; gap: 4px; height: 100%; padding: 10px 6px 14px; border-radius: clamp(16px, 1.8vw, 30px); font-size: clamp(14px, 1.15vw, 18px); font-weight: 500; line-height: 1.2; text-align: center; transition: background-color .25s, color .25s; }
+.kinds span { display: grid; justify-items: center; gap: 4px; height: 100%; padding: 10px 6px 14px; border-radius: clamp(16px, 1.8vw, 30px); font-size: clamp(14px, 1.15vw, 18px); font-weight: 500; line-height: 1.2; text-align: center; }
 .kinds img { width: clamp(56px, 6.4vw, 112px); height: auto; transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); }
 .kinds label:hover img { transform: translateY(-4px) rotate(-6deg); }
-.kinds input:checked + span { background: var(--fg); color: var(--bg); }
+.kinds input:checked + span { background: var(--on-panel); color: var(--panel); }
 .kinds input:checked + span img { transform: scale(1.14) rotate(-6deg); }
 
 /* Крупные слова: нажатое закрашено */
 .words { display: grid; align-content: start; gap: clamp(22px, 2vw, 40px); padding: 0 0 clamp(4px, 1vw, 16px) clamp(4px, 1vw, 20px); }
 .words fieldset { display: flex; flex-wrap: wrap; gap: clamp(4px, .5vw, 8px); }
 legend { margin-bottom: 10px; padding: 0; font-size: clamp(16px, 1.25vw, 20px); font-weight: 500; }
-.words span { display: block; padding: .08em .26em .13em; border-radius: .24em; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 32%, transparent); font: 900 clamp(32px, 3.5vw, 68px) / 1 var(--display); text-transform: uppercase; transition: background-color .2s, color .2s, scale .35s cubic-bezier(.3, 1.8, .5, 1), rotate .35s cubic-bezier(.3, 1.8, .5, 1); }
-.words input:checked + span { background: var(--fg); color: var(--bg); box-shadow: none; }
+.words span { display: block; padding: .08em .26em .13em; border-radius: .24em; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--on-panel) 32%, transparent); font: 900 clamp(32px, 3.5vw, 68px) / 1 var(--display); text-transform: uppercase; transition: scale .35s cubic-bezier(.3, 1.8, .5, 1), rotate .35s cubic-bezier(.3, 1.8, .5, 1); }
+.words input:checked + span { background: var(--on-panel); color: var(--panel); box-shadow: none; }
 .words label:active span { scale: .94; }
 @media (hover: hover) { .words label:hover span { rotate: -1.5deg; } }
 
@@ -104,7 +107,8 @@ legend { margin-bottom: 10px; padding: 0; font-size: clamp(16px, 1.25vw, 20px); 
 .toy.on { opacity: 1; scale: 1; transform: translate(calc(cos(var(--a)) * 165%), calc(sin(var(--a)) * 150%)) rotate(calc((mod(var(--i), 3) - 1) * 14deg)); }
 .price { margin-top: 12px; font: 900 clamp(60px, 6.4vw, 124px) / .86 var(--display); text-transform: uppercase; }
 .price + p { margin-top: 12px; }
-.button { --face: var(--fg); justify-content: center; margin-top: 24px; padding-inline: 12px; color: var(--bg); white-space: nowrap; }
+.button { --face: var(--on-panel); justify-content: center; margin-top: 24px; padding-inline: 12px; color: var(--panel); white-space: nowrap; transition: scale var(--spring); }
+.button::before { transition: clip-path var(--spring); }
 .button:hover { --face: var(--tomato); color: var(--ink); }
 .swap-enter-active { transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); }
 .swap-leave-active { transition: transform .12s ease-in; }

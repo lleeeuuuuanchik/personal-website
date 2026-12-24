@@ -6,22 +6,22 @@ const index = services.findIndex(s => s.id === useRoute().params.id)
 if (index < 0) throw createError({ status: 404, fatal: true })
 const service = services[index]!
 const next = services[(index + 1) % services.length]!
+const others = services.filter(s => s !== service)
 
 usePageSeo(`${service.title} | Леван Лазаров`, service.description, `/services/${service.id}`, 'website', [serviceSchema(service)], [['Услуги', '/services'], [service.name, `/services/${service.id}`]])
 
 const link = `${TELEGRAM}?text=${encodeURIComponent(`Привет! Хочу обсудить: ${service.name.toLowerCase()}.`)}`
-const examples = service.examples.map((shot) => {
+// У остальных проектов своего цвета нет
+const PAPERS = ['#8ccbff', '#ffb5d2', '#a6ebc9']
+const examples = service.examples.map((shot, i) => {
   const own = featured.find(p => p.shot === shot)
   const project = own ?? projects.find(p => p.shot === shot)!
-  return { ...project, to: own ? `/work/${shot}` : project.url, target: own ? undefined : '_blank', host: new URL(project.url).hostname }
+  return { bg: PAPERS[i % PAPERS.length]!, ink: 'var(--ink)', ...project, long: Math.max(...project.name.split(' ').map(w => w.length)), own: !!own, to: own ? `/work/${shot}` : project.url, target: own ? undefined : '_blank', host: new URL(project.url).hostname }
 })
 
 // Белый на странице не выделяется, поэтому у белой услуги вместо него цвет круга
 const light = service.bg === '#ffffff'
 const accent = { '--accent': light ? service.spot : service.bg, '--on-accent': service.ink }
-
-/** Окно, которое лежит сверху стопки */
-const front = ref(0)
 
 const open = ref(0)
 function toggle(i: number) {
@@ -61,15 +61,14 @@ function toggle(i: number) {
       <section v-if="examples.length">
         <h2>Уже делал</h2>
         <ul class="works">
-          <li v-for="(e, i) in examples" :key="e.name" :class="{ front: front === i }" :style="{ '--depth': (i - front + examples.length) % examples.length }">
-            <NuxtLink :to="e.to" :target="e.target" @pointerenter="front = i" @focus="front = i">
-              <h3>{{ e.name }}</h3>
-              <p>{{ e.about }}</p>
-              <span class="window">
-                <span class="bar" aria-hidden="true"><i /><i /><i /><span>{{ e.host }}</span></span>
-                <img :src="`/work/${e.shot}-800.webp`" :srcset="`/work/${e.shot}-800.webp 800w, /work/${e.shot}.webp 1600w`" sizes="(max-width: 760px) 92vw, 54vw" alt="" width="1280" height="800" loading="lazy">
-                <span class="go">{{ e.target ? 'Открыть сайт' : 'Смотреть проект' }}</span>
-              </span>
+          <li v-for="e in examples" :key="e.name" :style="{ '--bg': e.bg, '--fg': e.ink, '--long': e.long }">
+            <NuxtLink :to="e.to" :target="e.target">
+              <div>
+                <h3>{{ e.name }}</h3>
+                <p>{{ e.about }}</p>
+                <span class="go">{{ e.own ? 'Смотреть проект' : 'Открыть сайт' }}</span>
+              </div>
+              <img :src="`/work/${e.shot}-800.webp`" :srcset="`/work/${e.shot}-800.webp 800w, /work/${e.shot}.webp 1600w`" sizes="(max-width: 760px) 92vw, 54vw" alt="" width="1280" height="800" loading="lazy">
             </NuxtLink>
           </li>
         </ul>
@@ -84,6 +83,10 @@ function toggle(i: number) {
         </div>
       </section>
       <OrderBuilder :service="service.name" />
+      <nav class="others" aria-labelledby="others">
+        <h2 id="others">Ещё делаю</h2>
+        <ul><li v-for="s in others" :key="s.id" :style="{ '--bg': s.bg, '--fg': s.ink }"><NuxtLink :to="`/services/${s.id}`">{{ s.name }}</NuxtLink></li></ul>
+      </nav>
     </main>
 
     <NuxtLink class="next" :to="`/services/${next.id}`" :style="{ '--bg': next.bg, '--fg': next.ink }">
@@ -145,23 +148,25 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
   }
 }
 @keyframes hang { from { transform: translateY(45%) rotate(14deg); } }
-/* Слева названия, справа стопка окон. Активное лежит сверху, остальные выглядывают из-под него */
-.works { position: relative; display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 3vw, 56px); min-height: 41vw; }
-.works a { display: block; width: 40%; color: #717683; text-decoration: none; transition: color .3s; }
-.works .front a { color: var(--ink); }
-.works h3 { font-size: clamp(48px, 6.4vw, 122px); transition: translate .5s cubic-bezier(.3, 1.6, .5, 1); }
-.works .front h3 { translate: 12px 0; }
-.works p { margin-top: 12px; max-width: 30ch; font-size: clamp(17px, 1.4vw, 22px); color: var(--muted); }
-.window { --turn: calc(var(--depth) * -5deg + 1.5deg); position: absolute; z-index: calc(3 - var(--depth)); top: 50%; right: 2%; width: 54%; border-radius: clamp(12px, 1.2vw, 20px); background: var(--ink); overflow: hidden; box-shadow: 0 1.4vw 3vw rgb(21 22 26 / .2); transform: translate(calc(var(--depth) * -3.5%), calc(-50% - var(--depth) * 4%)) rotate(var(--turn)) scale(calc(1 - var(--depth) * .05)); transition: transform .65s cubic-bezier(.3, 1.4, .4, 1); }
-.bar { display: flex; align-items: center; gap: .5em; padding: .8em 1.1em; color: #c9ccd4; font-size: clamp(13px, 1vw, 16px); line-height: 1; }
-.bar i { width: .75em; height: .75em; border-radius: 50%; background: var(--tomato); }
-.bar i:nth-child(2) { background: #ffc933; }
-.bar i:nth-child(3) { background: #a6ebc9; }
-.bar span { margin-left: .8em; }
-.window img { width: 100%; height: auto; }
-.go { position: absolute; left: 20px; bottom: 20px; padding: 14px 22px; border-radius: 26px; background: var(--ink); color: var(--paper); font-weight: 500; line-height: 1.3; opacity: 0; translate: 0 16px; transition: opacity .25s, translate .45s cubic-bezier(.3, 1.8, .5, 1), background-color .25s; }
-.front .go { opacity: 1; translate: 0 0; transition-delay: .15s; }
-.front a:hover .go { background: #2b4bf2; }
+/* Плитки в цветах проектов: первая во всю ширину, сайт выглядывает из-за края и под курсором выезжает */
+.works { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, .9vw, 16px); }
+.works li { container-type: inline-size; }
+.works li:first-child, .works li:last-child:nth-child(2) { grid-column: 1 / -1; }
+.works a { --pad: clamp(22px, 2.8vw, 52px); display: grid; align-content: space-between; gap: clamp(28px, 3vw, 52px); height: 100%; padding: var(--pad) var(--pad) 0; border-radius: clamp(28px, 3.4vw, 60px); background: var(--bg); color: var(--fg); text-decoration: none; overflow: hidden; }
+/* Буква этого шрифта занимает около .44 своей высоты */
+.works h3 { font-size: min(clamp(64px, 10vw, 190px), (100cqw - 2 * var(--pad)) / (var(--long) * .46)); }
+.works p { margin-top: clamp(12px, 1.2vw, 22px); max-width: 30ch; font-size: clamp(17px, 1.4vw, 24px); font-weight: 500; line-height: 1.35; }
+.go { display: inline-block; margin-top: clamp(16px, 1.6vw, 28px); padding: 12px 22px; border-radius: 26px; background: var(--fg); color: var(--bg); font-weight: 500; line-height: 1.3; }
+.works img { width: 100%; height: auto; margin-bottom: -14%; border-radius: clamp(10px, 1vw, 18px); box-shadow: 0 1vw 3vw rgb(21 22 26 / .25); rotate: -3deg; translate: 0 6%; transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1), translate .5s cubic-bezier(.3, 1.6, .5, 1); }
+.works a:hover img, .works a:focus-visible img { rotate: 0deg; translate: 0 0; }
+@container (min-width: 700px) {
+  .works li:first-child a, .works li:last-child:nth-child(2) a { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-content: normal; padding-right: 0; }
+  .works li:first-child a > div, .works li:last-child:nth-child(2) a > div { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: var(--pad); }
+  .works li:first-child h3, .works li:last-child:nth-child(2) h3 { font-size: min(clamp(64px, 11vw, 210px), (45cqw - 1.5 * var(--pad)) / (var(--long) * .46)); }
+  .works li:first-child .go, .works li:last-child:nth-child(2) .go { margin-top: auto; }
+  .works li:first-child p, .works li:last-child:nth-child(2) p { margin-bottom: clamp(20px, 2vw, 36px); }
+  .works li:first-child img, .works li:last-child:nth-child(2) img { width: 108%; max-width: none; height: calc(100% + 48px); margin-bottom: -8%; object-fit: cover; object-position: 0 0; }
+}
 /* Вопрос раскрывается вместе с цветом, высоту ведёт строка сетки */
 .faq { display: grid; gap: 10px; }
 .ask { --move: .55s cubic-bezier(.3, 1.25, .4, 1); border-radius: clamp(22px, 2.2vw, 36px); background: #fff; transition: background-color .35s, color .35s; }
@@ -177,6 +182,10 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
 .answer p { max-width: 62ch; padding: 0 clamp(20px, 2.4vw, 40px) clamp(24px, 2.4vw, 40px); font-size: clamp(18px, 1.4vw, 22px); opacity: 0; translate: 0 24px; transition: opacity .2s, translate .45s var(--ease); }
 .open .answer p { opacity: 1; translate: 0 0; transition: opacity .4s .12s, translate .55s var(--ease) .06s; }
 .order { margin-top: 0; }
+/* Остальные услуги: таблички в своих цветах */
+.others ul { display: flex; flex-wrap: wrap; gap: clamp(8px, .8vw, 14px); margin-top: clamp(28px, 3vw, 56px); }
+.others a { display: block; padding: .24em .5em .32em; border-radius: clamp(18px, 1.8vw, 32px); background: var(--bg); color: var(--fg, var(--ink)); font: 900 clamp(40px, 5.6vw, 104px) / .9 var(--display); text-transform: uppercase; text-decoration: none; transition: rotate .4s cubic-bezier(.3, 1.8, .5, 1); }
+.others a:hover { rotate: -2deg; }
 /* Лист следующей услуги выглядывает снизу, под курсором поднимается */
 .next { display: block; height: clamp(260px, 26vw, 460px); padding: 24px var(--edge) 0; overflow: clip; text-decoration: none; }
 .next-body { position: relative; display: block; height: 100%; padding: clamp(24px, 3vw, 56px); border-radius: 20px 20px 0 0; background: var(--bg); color: var(--fg, var(--ink)); overflow: hidden; transition: transform .5s var(--ease); }
@@ -191,12 +200,7 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
   article img { position: absolute; right: 8px; top: -26px; width: 116px; margin: 0; }
   article h3 { padding-right: 104px; font-size: clamp(38px, 11vw, 44px); }
   article p { min-height: 0; }
-  .works { gap: 48px; min-height: 0; }
-  .works a { display: flex; flex-direction: column; width: 100%; color: var(--ink); }
-  .works .front h3 { translate: none; }
-  .window { position: relative; order: -1; inset: auto; width: 100%; margin-bottom: 20px; transform: rotate(-1.2deg); }
-  .works li:nth-child(even) .window { transform: rotate(1.2deg); }
-  .go { left: 14px; bottom: 14px; padding: 10px 18px; opacity: 1; translate: none; }
+  .works { grid-template-columns: minmax(0, 1fr); }
   .next img { top: auto; bottom: -8%; width: 42vw; }
 }
 @media (max-aspect-ratio: 1) {
