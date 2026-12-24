@@ -1,6 +1,9 @@
 import type { Service } from '~/data/services'
 
 export const TELEGRAM = 'https://t.me/lleeeuuuuanchik'
+export const GITHUB = 'https://github.com/lleeeuuuuanchik'
+export const INSTAGRAM = 'https://www.instagram.com/levan.lazarov/'
+export const EMAIL = 'levanlazarov20@gmail.com'
 
 /** Одна и та же запись о человеке на всех страницах, поисковик склеивает их по @id */
 export const PERSON = { '@id': '#levan' }
@@ -40,10 +43,12 @@ export function usePageSeo(title: string, description: string, path: string, typ
       'name': 'Леван Лазаров',
       'alternateName': 'Levan Lazarov',
       'jobTitle': 'Дизайнер и фулстак-разработчик',
-      'telephone': '+79631798877',
+      'telephone': PHONE,
+      'email': EMAIL,
+      'address': { '@type': 'PostalAddress', 'addressLocality': 'Тбилиси', 'addressCountry': 'GE' },
       'url': `${siteUrl}/`,
       'image': `${siteUrl}/img/me.webp`,
-      'sameAs': [TELEGRAM],
+      'sameAs': [TELEGRAM, GITHUB, INSTAGRAM],
     },
     ...schema,
     ...(path === '/' ? [] : [{

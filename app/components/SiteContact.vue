@@ -8,21 +8,7 @@ onMounted(() => {
   onBeforeUnmount(() => size.disconnect())
 })
 
-const PHONE = '+79631798877'
-const copied = ref(false)
-/** С мышью номер копируется, на телефоне ссылка просто звонит */
-async function copy(e: MouseEvent) {
-  if (!matchMedia('(hover: hover)').matches) return
-  e.preventDefault()
-  try {
-    await navigator.clipboard.writeText(PHONE)
-    copied.value = true
-    setTimeout(() => { copied.value = false }, 1600)
-  }
-  catch {
-    location.href = `tel:${PHONE}`
-  }
-}
+const { copied, copy } = usePhone()
 </script>
 
 <template>
@@ -44,6 +30,7 @@ async function copy(e: MouseEvent) {
       <NuxtLink to="/#work">Проекты</NuxtLink>
       <NuxtLink to="/services">Услуги</NuxtLink>
       <NuxtLink to="/about">Обо мне</NuxtLink>
+      <NuxtLink to="/contacts">Контакты</NuxtLink>
       <NuxtLink to="/privacy">Персональные данные</NuxtLink>
     </nav>
   </footer>

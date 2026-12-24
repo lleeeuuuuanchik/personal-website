@@ -33,7 +33,6 @@ function spin() {
 onBeforeUnmount(() => cancelAnimationFrame(braking))
 
 const route = useRoute()
-const error = useError() // на странице ошибки футера с контактами нет, ведём к нему на главную
 /** На главной ссылка на саму себя никуда не ведёт, поэтому наверх едем сами */
 function home() {
   if (route.path === '/') window.scrollTo({ top: 0 })
@@ -63,7 +62,7 @@ onMounted(() => {
       <NuxtLink to="/#work">Проекты</NuxtLink>
       <NuxtLink to="/services">Услуги</NuxtLink>
       <NuxtLink to="/about">Обо мне</NuxtLink>
-      <NuxtLink class="button cta" :to="error ? '/#contact' : { hash: '#contact' }">Контакты</NuxtLink>
+      <NuxtLink class="button cta" to="/contacts">Контакты</NuxtLink>
       <button type="button" aria-label="Звук" :aria-pressed="sound" @click="toggle">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M11 5 6 9H3v6h3l5 4z" />
@@ -97,7 +96,7 @@ onMounted(() => {
 @media (max-width: 760px) {
   .top nav { gap: 0; font-size: min(15px, 4vw); }
   .top nav a { padding-inline: min(12px, 2.6vw); }
-  /* На телефоне контакты и так внизу каждой страницы */
+  /* На телефоне не влезает, ссылка на контакты есть внизу каждой страницы */
   .top .cta { display: none; }
 }
 </style>
