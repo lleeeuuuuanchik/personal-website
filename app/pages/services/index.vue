@@ -7,13 +7,7 @@ usePageSeo(
   'Лендинг от 30 000 ₽, сайт компании от 60 000 ₽, интернет-магазин и веб-сервис от 100 000 ₽. Дизайн, фронтенд и бэкенд в одних руках.',
   '/services',
   'website',
-  services.map(s => ({
-    '@type': 'Service',
-    'name': s.name,
-    'description': s.about,
-    'provider': PERSON,
-    ...(s.from && { offers: { '@type': 'Offer', 'priceCurrency': 'RUB', 'priceSpecification': { '@type': 'PriceSpecification', 'priceCurrency': 'RUB', 'minPrice': s.from } } }),
-  })),
+  services.map(serviceSchema),
 )
 
 // Предметы чуть сдвигаются за указателем, ближние сильнее дальних
@@ -24,7 +18,7 @@ function look(e: PointerEvent) {
   hero.value!.style.setProperty('--y', String(e.clientY / innerHeight - 0.5))
 }
 
-const work = (shot: string) => featured.find(p => p.shot === shot)!
+const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
 </script>
 
 <template>
@@ -48,15 +42,18 @@ const work = (shot: string) => featured.find(p => p.shot === shot)!
     </div>
     <main class="arc">
       <ul>
-        <li v-for="s in services" :id="s.id" :key="s.id">
-          <h2>{{ s.name }}</h2>
+        <li v-for="s in services" :id="s.id" :key="s.id" :style="{ '--bg': s.bg, '--fg': s.ink }">
+          <h2><NuxtLink :to="`/services/${s.id}`">{{ s.name }}</NuxtLink></h2>
           <p class="about">{{ s.about }}</p>
-          <p v-if="s.examples.length" class="examples">
+          <p v-if="cases(s.examples).length" class="examples">
             Например:
-            <template v-for="(e, i) in s.examples" :key="e">{{ i ? ', ' : ' ' }}<NuxtLink :to="`/work/${e}`">{{ work(e).name }}</NuxtLink></template>
+            <template v-for="(p, i) in cases(s.examples)" :key="p.shot">{{ i ? ', ' : ' ' }}<NuxtLink :to="`/work/${p.shot}`">{{ p.name }}</NuxtLink></template>
           </p>
           <div class="deal">
-            <p class="price">{{ price(s.from) }}</p>
+            <div>
+              <p class="price">{{ price(s.from) }}</p>
+              <span class="more" aria-hidden="true">Подробнее</span>
+            </div>
             <img :src="`/img/services/${s.id}.webp`" alt="" width="480" height="480" loading="lazy">
           </div>
         </li>
@@ -99,17 +96,16 @@ const work = (shot: string) => featured.find(p => p.shot === shot)!
 main { padding: clamp(24px, 4vw, 72px) var(--edge) calc(clamp(32px, 6vw, 96px) + clamp(72px, 9vw, 160px)); }
 /* Широкая и узкая карточки чередуются */
 ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); }
-ul li { grid-column: span 5; scroll-margin-top: 88px; display: flex; flex-direction: column; min-height: clamp(400px, 36vw, 680px); padding: clamp(24px, 2.6vw, 48px); border-radius: clamp(24px, 2.6vw, 44px); overflow: hidden; background: var(--bg); color: var(--fg, var(--ink)); }
+ul li { position: relative; grid-column: span 5; scroll-margin-top: 88px; display: flex; flex-direction: column; min-height: clamp(400px, 36vw, 680px); padding: clamp(24px, 2.6vw, 48px); border-radius: clamp(24px, 2.6vw, 44px); overflow: hidden; background: var(--bg); color: var(--fg, var(--ink)); }
 ul li:nth-child(4n + 2), ul li:nth-child(4n + 3) { grid-column: span 7; }
-#landing { --bg: #2b4bf2; --fg: #fff; }
-#company { --bg: #ffc933; }
-#shop { --bg: var(--ink); --fg: #fff; }
-#service { --bg: #a6ebc9; }
-#design { --bg: #ffb8d6; }
-#fixes { --bg: #fff; }
 ul h2 { font-size: clamp(56px, 6.4vw, 124px); }
 .about { max-width: 36ch; margin-top: clamp(16px, 1.6vw, 28px); font-size: clamp(17px, 1.35vw, 22px); font-weight: 500; line-height: 1.4; }
+/* Ссылка в заголовке накрывает всю карточку, примеры остаются отдельными ссылками */
+ul h2 a { text-decoration: none; }
+ul h2 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .examples { margin-top: 8px; }
+.examples a { position: relative; z-index: 1; }
+.more { display: inline-block; margin-top: 18px; padding-bottom: 2px; border-bottom: 2px solid; font-weight: 500; }
 .deal { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .price { flex: none; width: min-content; font: 900 clamp(44px, 4.4vw, 84px) / .85 var(--display); }
 .deal img { min-width: 0; width: clamp(150px, 17vw, 320px); height: auto; margin: 0 -8px -8px 0; transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); }

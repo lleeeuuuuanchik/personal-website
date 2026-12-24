@@ -21,7 +21,7 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
 <template>
   <div>
     <div class="follow">
-      <section ref="hero" class="me" @pointermove="look">
+      <section ref="hero" class="me toys" @pointermove="look">
         <!-- Лента за головой, декоративная: то же самое сказано в тексте -->
         <div class="back" aria-hidden="true">
           <span class="line">
@@ -64,7 +64,7 @@ const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Ан�
 .photo, .toy { position: absolute; pointer-events: none; translate: calc(var(--x, 0) * var(--deep) * 1px) calc(var(--y, 0) * var(--deep) * .4px); transition: translate .6s var(--ease); }
 .photo { --deep: -28; left: calc(50% - var(--w) / 2); bottom: clamp(20px, 4vw, 68px); width: var(--w); }
 .photo img { display: block; width: 100%; height: auto; animation: peek .9s .3s var(--ease) both; }
-.toy { --deep: 50; width: calc(var(--w) * .2); height: auto; animation: pop .7s .8s cubic-bezier(.3, 1.8, .5, 1) both; }
+.toy { --deep: 50; width: calc(var(--w) * .2); height: auto; animation: pop .7s .1s cubic-bezier(.3, 1.8, .5, 1) both; }
 .pencil { left: 21%; top: 10%; rotate: -16deg; }
 .window { --deep: 30; left: 5%; top: 31%; width: calc(var(--w) * .16); rotate: -8deg; }
 .code { --deep: 70; left: 71%; top: 11%; rotate: 10deg; }

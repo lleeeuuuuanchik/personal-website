@@ -11,7 +11,7 @@ if (import.meta.client && !missing.value) console.error(error)
 <template>
   <div>
     <SiteHeader />
-    <main class="lost">
+    <main class="lost toys">
       <div v-if="missing" class="digits" role="img" aria-label="404">
         <img v-for="(name, i) in ['four', 'zero', 'four']" :key="i" :data-toy="name" :src="`/img/lost/${name}.webp`" alt="" width="640" height="640">
       </div>

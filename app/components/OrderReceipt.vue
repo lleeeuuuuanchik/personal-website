@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { price, services } from '~/data/services'
 
+const { service } = defineProps<{ service?: string }>()
+
 const SCREENS = ['Один', 'До пяти', 'До пятнадцати', 'Больше']
 const INSIDE = ['Оплата', 'Личный кабинет', 'Админка', 'Связь с CRM', 'Второй язык', 'Анимации и 3D']
 const READY = ['Тексты', 'Фото', 'Фирменный стиль', 'Макет']
 
-const kind = ref(services[0]!.name)
+const kind = ref(service ?? services[0]!.name)
 const screens = ref(SCREENS[0]!)
 const inside = ref<string[]>([])
 const ready = ref<string[]>([])

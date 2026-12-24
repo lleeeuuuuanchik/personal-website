@@ -22,6 +22,7 @@ onMounted(() => {
       <address>
         <a :href="TELEGRAM" target="_blank" rel="noopener">@lleeeuuuuanchik</a>
         <a href="tel:+79631798877">+7 963 179-88-77</a>
+        <NuxtLink class="legal" to="/privacy">Персональные данные</NuxtLink>
       </address>
     </div>
   </footer>
@@ -42,6 +43,7 @@ onMounted(() => {
 .key span { max-width: 14ch; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; }
 address { display: grid; gap: 12px; font-style: normal; font-size: clamp(22px, 2.6vw, 40px); font-weight: 500; letter-spacing: -.02em; }
 address a { text-underline-offset: .2em; text-decoration-thickness: 2px; text-decoration-color: rgb(230 232 236 / .3); transition: text-decoration-color .25s; }
+address .legal { justify-self: start; font-size: 16px; font-weight: 400; letter-spacing: 0; text-decoration-thickness: 1px; }
 address a:hover { text-decoration-color: var(--tomato); }
 .contact::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }
 @media (max-width: 760px) { .contact h2 { font-size: 24vw; white-space: normal; } }

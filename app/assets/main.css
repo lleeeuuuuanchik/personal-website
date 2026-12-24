@@ -25,6 +25,11 @@ ul { list-style: none; padding: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .82; text-wrap: balance; }
 ::selection { background: var(--tomato); color: var(--ink); }
 
+/* Картинка вместо 3D нужна только при сбое, иначе видно, как мыльный кадр сменяется моделью. Классы ставит ToyScene */
+@media (scripting: enabled) {
+  .toys:not(.live, .flat) [data-toy] { opacity: 0; animation: none !important; }
+}
+
 /* Дуга: блок выпукло заходит на предыдущий */
 .arc { --arc: clamp(32px, 6vw, 96px); position: relative; background: var(--paper); }
 .arc::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--arc); background: inherit; clip-path: ellipse(50% 100% at 50% 100%); }

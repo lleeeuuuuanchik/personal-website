@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Box3, Group, Vector3, type Object3D } from 'three'
+import { Box3, Group, Vector3, type Mesh } from 'three'
 
 const { src = '/models/toys.glb' } = defineProps<{ src?: string }>()
 
 /**
  * Живые 3D-модели на местах картинок с data-toy внутри родителя.
- * Место, размер и наклон задаёт CSS картинки, поэтому без 3D остаётся она сама.
+ * Место, размер и наклон задаёт CSS картинки. У родителя класс toys: картинки скрыты,
+ * пока модели не готовы (live), и показываются, только если 3D не запустилось (flat).
  */
 interface Toy {
   spot: HTMLElement
@@ -21,7 +22,7 @@ interface Toy {
   turn: number
   spin: number
   /** Зрачки, если у предмета есть глаза */
-  pupils: Object3D[]
+  pupils: Mesh[]
 }
 
 const REST: Record<string, readonly [number, number, number]> = {
@@ -38,7 +39,13 @@ const REST: Record<string, readonly [number, number, number]> = {
 
 const canvas = useTemplateRef('canvas')
 let cleanup = () => {}
-onMounted(() => start().catch(console.error)) // без 3D остаются картинки
+onMounted(() => {
+  const host = canvas.value!.parentElement!
+  start().catch((err) => {
+    console.error(err)
+    host.classList.add('flat')
+  })
+})
 onBeforeUnmount(() => cleanup())
 
 async function start() {
@@ -81,12 +88,13 @@ async function start() {
     const fit = new Group()
     fit.add(model)
     fit.scale.setScalar(0.86 / Math.max(size.x, size.y))
-    const pupils: Object3D[] = []
-    model.traverse((node) => { if (node.name.startsWith('pupil')) pupils.push(node) })
+    const pupils: Mesh[] = []
+    model.traverse((node) => { if (node.name.startsWith('pupil')) pupils.push(node as Mesh) })
+    pupils.forEach(pupil => pupil.geometry.computeBoundingSphere())
     const group = new Group()
     group.add(fit)
     scene.add(group)
-    return { spot, group, rest: REST[spot.dataset.toy!]!, tilt: -(parseFloat(getComputedStyle(spot).rotate) || 0) * Math.PI / 180, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0, pupils }
+    return { spot, group, rest: REST[spot.dataset.toy!] ?? [0.12, -0.35, 0], tilt: -(parseFloat(getComputedStyle(spot).rotate) || 0) * Math.PI / 180, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0, pupils }
   })
 
   const resize = () => stage.resize(host.clientWidth, host.clientHeight)
@@ -142,6 +150,8 @@ async function start() {
     const dt = Math.min((now - (last || now)) / 1000, 1 / 30)
     last = now
     if (!calm) time += dt
+    // До замеров: с этого класса начинаются анимации появления
+    host.classList.add('live')
     const home = host.getBoundingClientRect()
     const unit = 2 * halfH / home.height
     toys.forEach((toy, i) => {
@@ -162,7 +172,7 @@ async function start() {
       if (toy.pupils.length) {
         const dx = (mouse.x + 1) / 2 * innerWidth - box.left - box.width / 2 - toy.x
         const dy = (mouse.y + 1) / 2 * innerHeight - box.top - box.height / 2 - toy.y
-        const far = 0.12 / Math.max(Math.hypot(dx, dy), box.width * 0.3)
+        const far = 0.8 * toy.pupils[0]!.geometry.boundingSphere!.radius / Math.max(Math.hypot(dx, dy), box.width * 0.3)
         for (const pupil of toy.pupils) pupil.position.set(dx * far, -dy * far, 0)
       }
       const bob = Math.sin(time * 1.2 + i * 2) * box.width * 0.03
@@ -175,7 +185,6 @@ async function start() {
         toy.tilt - toy.vx * 0.0004)
     })
     renderer.render(scene, camera)
-    host.classList.add('live')
   }
 
   const measure = new ResizeObserver(resize)

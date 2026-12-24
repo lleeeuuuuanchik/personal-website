@@ -1,13 +1,23 @@
+import type { Service } from '~/data/services'
+
 export const TELEGRAM = 'https://t.me/lleeeuuuuanchik'
 
 /** Одна и та же запись о человеке на всех страницах, поисковик склеивает их по @id */
 export const PERSON = { '@id': '#levan' }
 
+export const serviceSchema = (s: Service) => ({
+  '@type': 'Service',
+  'name': s.name,
+  'description': s.about,
+  'provider': PERSON,
+  ...(s.from && { offers: { '@type': 'Offer', 'priceCurrency': 'RUB', 'priceSpecification': { '@type': 'PriceSpecification', 'priceCurrency': 'RUB', 'minPrice': s.from } } }),
+})
+
 /**
  * Заголовок, описание, картинка для соцсетей, canonical и разметка schema.org.
  * Абсолютные адреса есть, когда задан NUXT_PUBLIC_SITE_URL. Картинки лежат в public/og по адресу страницы.
  */
-export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website', schema: object[] = []) {
+export function usePageSeo(title: string, description: string, path: string, type: 'profile' | 'website' = 'website', schema: object[] = [], crumbs = [[title.split(/ \||, /)[0]!, path]]) {
   const { siteUrl } = useRuntimeConfig().public
   useSeoMeta({
     title,
@@ -38,7 +48,7 @@ export function usePageSeo(title: string, description: string, path: string, typ
     ...schema,
     ...(path === '/' ? [] : [{
       '@type': 'BreadcrumbList',
-      'itemListElement': [['Главная', '/'], [title.split(/ \||, /)[0], path]].map(([name, to], i) => ({
+      'itemListElement': [['Главная', '/'], ...crumbs].map(([name, to], i) => ({
         '@type': 'ListItem', 'position': i + 1, name, 'item': siteUrl + to,
       })),
     }]),

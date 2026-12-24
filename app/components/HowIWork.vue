@@ -17,7 +17,7 @@ const hover = (e: PointerEvent, i: number) => e.pointerType === 'mouse' && !e.bu
 <template>
   <section>
     <h2>Как я&nbsp;работаю</h2>
-    <ol>
+    <ol class="toys">
       <li
         v-for="(s, i) in steps" :key="s.name" :class="{ open: open === i }" :style="{ '--bg': s.bg, '--fg': s.ink }"
         @pointerenter="hover($event, i)" @click="show(i)"
