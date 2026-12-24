@@ -1,7 +1,17 @@
 <script setup lang="ts">
+import still from '~/assets/logo-face.webp'
+import tape from '~/assets/logo.webp'
+
 // Логотип крутится сам, а под указателем плавно тормозит лицом к зрителю
 const TURN = 4500
 const strip = useTemplateRef('strip')
+/** Лента весит 124 КБ и держала бы первую отрисовку, поэтому сначала стоит один кадр */
+const spins = ref(false)
+onMounted(async () => {
+  const img = new Image()
+  img.src = tape
+  try { await img.decode(); spins.value = true } catch { /* остаётся неподвижный кадр */ }
+})
 const turning = () => strip.value?.getAnimations()[0]
 let braking = 0
 function face() {
@@ -64,7 +74,7 @@ onMounted(() => {
     <NuxtLink
       class="logo" :to="$to('/')" :aria-label="$t('Леван Лазаров, на главную')"
       @click="home" @pointerenter="face" @focus="keyFocus" @pointerleave="spin" @blur="spin"
-    ><img ref="strip" src="~/assets/logo.webp" alt="" width="4032" height="56"></NuxtLink>
+    ><img v-if="spins" ref="strip" class="tape" :src="tape" alt="" width="4032" height="56"><img v-else :src="still" alt="" width="56" height="56"></NuxtLink>
     <nav :aria-label="$t('Основная')">
       <NuxtLink :to="$to('/work')">{{ $t('Проекты') }}</NuxtLink>
       <NuxtLink :to="$to('/services')">{{ $t('Услуги') }}</NuxtLink>
@@ -91,7 +101,8 @@ onMounted(() => {
 .top a { pointer-events: auto; text-decoration: none; }
 /* Лента из 72 кадров полного оборота, рендер в blender/logo.py. Лежит в assets: имя с хешем, старая лента не застрянет в кэше */
 .logo { flex: none; width: 56px; height: 56px; overflow: hidden; }
-.logo img { max-width: none; animation: turn 4500ms steps(72) infinite; }
+.logo img { display: block; }
+.tape { max-width: none; animation: turn 4500ms steps(72) infinite; }
 @keyframes turn { to { transform: translateX(-100%); } }
 .top nav { display: flex; gap: 4px; padding: 6px; border-radius: 16px; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 1px rgb(230 232 236 / .16); font-size: 16px; font-weight: 500; line-height: 20px; white-space: nowrap; }
 .top nav a { padding: 8px 14px; border-radius: 10px; transition: background-color .25s, color .25s; }

@@ -30,7 +30,7 @@ const texts: [ru: string, en: string, de: string, ka: string][] = [
   ['После разговора', 'After we talk', 'Nach dem Gespräch', 'საუბრის შემდეგ'],
   ['цена после разговора', 'price after we talk', 'Preis nach dem Gespräch', 'ფასი საუბრის შემდეგ'],
   ['Обсудить задачу', 'Discuss your project', 'Projekt besprechen', 'განვიხილოთ პროექტი'],
-  ['Подробнее', 'Learn more', 'Mehr erfahren', 'ვრცლად'],
+  ['Подробнее', 'See details', 'Mehr erfahren', 'ვრცლად'],
   ['Открыть сайт', 'Open the site', 'Website öffnen', 'საიტის გახსნა'],
   ['Смотреть проект', 'View project', 'Projekt ansehen', 'პროექტის ნახვა'],
   ['Смотреть проекты', 'View projects', 'Projekte ansehen', 'პროექტების ნახვა'],

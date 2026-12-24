@@ -2,7 +2,7 @@
    Они в полтора раза шире кириллицы, поэтому уменьшены: иначе заголовки не помещались бы */
 @font-face { font-family: 'Sofia Sans Extra Condensed Variable'; font-weight: 1 1000; font-display: swap; src: url('~/assets/fonts/georgian-display.woff2') format('woff2'); size-adjust: 74%; unicode-range: U+10A0-10FF, U+1C90-1CBF; }
 @font-face { font-family: 'Sofia Sans Extra Condensed Variable'; font-weight: 1 1000; font-display: swap; src: url('~/assets/fonts/lari.woff2') format('woff2'); size-adjust: 88%; unicode-range: U+20BE; }
-@font-face { font-family: 'Onest Variable'; font-weight: 100 900; font-display: swap; src: url('~/assets/fonts/georgian-text.woff2') format('woff2'); size-adjust: 92%; unicode-range: U+10A0-10FF, U+1C90-1CBF; }
+@font-face { font-family: 'Onest Variable'; font-weight: 100 900; font-display: optional; src: url('~/assets/fonts/georgian-text.woff2') format('woff2'); size-adjust: 92%; unicode-range: U+10A0-10FF, U+1C90-1CBF; }
 
 :root {
   --paper: #e6e8ec;

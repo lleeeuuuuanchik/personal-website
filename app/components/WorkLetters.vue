@@ -92,6 +92,8 @@ onMounted(() => {
 .letters { --wide: 4; --unit: calc(100cqw / (var(--closed) + var(--wide))); --pad: calc(var(--unit) * .05 * var(--wide)); --top: 84px; --tall: calc(100cqh - var(--top) - clamp(32px, 6vw, 96px) - 28px); --flat: .4; --move: .75s cubic-bezier(.3, 1.15, .4, 1); container-type: size; overflow: hidden; background: #ffc933; }
 .strip { position: absolute; inset: 0 -1px 0 0; background: var(--bg); color: var(--fg); text-decoration: none; transform: translateX(calc(var(--unit) * var(--i))); transition: transform var(--move); animation: rise .9s calc(var(--i) * .06s) cubic-bezier(.2, 1, .3, 1) backwards; }
 .strip.past { transform: translateX(calc(var(--unit) * (var(--i) + var(--wide) - 1))); }
+/* Первая стоит сразу: PageSpeed меряет её картинку в момент показа, а выезжающая считается обрезанной */
+.strip:first-child { animation: none; }
 @keyframes rise { from { translate: 0 100%; } }
 svg { position: absolute; left: 0; top: var(--top); width: var(--unit); height: var(--tall); fill: currentColor; transform-origin: 0 0; transition: transform var(--move); }
 .on svg { transform: scale(var(--wide), var(--flat)); }
