@@ -10,21 +10,13 @@ usePageSeo(
   services.map(serviceSchema),
 )
 
-// Предметы чуть сдвигаются за указателем, ближние сильнее дальних
-const hero = useTemplateRef('hero')
-function look(e: PointerEvent) {
-  if (e.pointerType !== 'mouse') return
-  hero.value!.style.setProperty('--x', String(e.clientX / innerWidth - 0.5))
-  hero.value!.style.setProperty('--y', String(e.clientY / innerHeight - 0.5))
-}
-
 const cases = (shots: string[]) => featured.filter(p => shots.includes(p.shot))
 </script>
 
 <template>
   <div>
     <div class="follow">
-      <section ref="hero" class="counter" @pointermove="look">
+      <section class="counter" @pointermove="look">
         <nav aria-label="Все услуги">
           <NuxtLink v-for="(s, i) in services" :key="s.id" :to="{ hash: `#${s.id}` }" :style="{ '--i': i, '--deep': 1 + i * 5 % 3 }">
             <img :src="`/img/services/${s.id}.webp`" alt="" width="480" height="480">

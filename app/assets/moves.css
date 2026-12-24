@@ -46,6 +46,11 @@
 [data-move='card']::view-transition-old(title) { display: none; }
 [data-move='card']::view-transition-new(title) { height: 100%; width: auto; animation: none; }
 [data-move='card']::view-transition-old(shot), [data-move='card']::view-transition-new(shot) { height: 100%; object-fit: cover; object-position: 0 0; animation: none; mix-blend-mode: normal; }
+/* Дуга следующего блока лежит поверх листа и выезжает снизу, иначе она выскочит в конце */
+[data-move='card']::view-transition-group(arc) { z-index: 3; animation: none; }
+[data-move='card']::view-transition-new(arc) { mix-blend-mode: normal; animation: arc .5s cubic-bezier(.2, .8, .2, 1) .5s both; }
+[data-move='card']::view-transition-old(arc) { mix-blend-mode: normal; animation: arc .25s ease-in reverse both; }
+@keyframes arc { from { transform: translateY(clamp(48px, 9vw, 160px)); } }
 /* Страница позади листа отходит назад, на возврате выходит обратно */
 [data-move='card']::view-transition { background: var(--paper); }
 [data-move='card']::view-transition-old(root) { animation: hide .5s ease-in .2s both; mix-blend-mode: normal; }

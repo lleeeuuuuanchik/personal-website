@@ -7,21 +7,13 @@ usePageSeo(
   [{ '@type': 'ProfilePage', 'mainEntity': PERSON }],
 )
 
-// Фото и предметы чуть расходятся вслед за указателем
-const hero = useTemplateRef('hero')
-function look(e: PointerEvent) {
-  if (e.pointerType !== 'mouse') return
-  hero.value!.style.setProperty('--x', String(e.clientX / innerWidth - 0.5))
-  hero.value!.style.setProperty('--y', String(e.clientY / innerHeight - 0.5))
-}
-
 const skills = ['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'Анимации', 'Скорость']
 </script>
 
 <template>
   <div>
     <div class="follow">
-      <section ref="hero" class="me toys" @pointermove="look">
+      <section class="me toys" @pointermove="look">
         <!-- Лента за головой, декоративная: то же самое сказано в тексте -->
         <div class="back" aria-hidden="true">
           <span class="line">

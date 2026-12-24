@@ -7,7 +7,7 @@ export interface Project {
 }
 
 export interface FeaturedProject extends Project {
-  /** Он же адрес страницы: /work/shot, картинки страницы лежат в public/work/pages */
+  /** Он же адрес страницы: /work/shot, длинные снимки сайта лежат в public/work/pages: shot-long (1400×3270) и shot-phone (560×3940) */
   shot: string
   lead: string
   features: { name: string, about: string }[]
@@ -16,12 +16,14 @@ export interface FeaturedProject extends Project {
   story?: { task: string, done: string, result: string }
   kind: string
   bg: string
+  /** Два предмета на первом экране страницы, модели собирает blender/services.py */
+  toys: [string, string]
   ink: string
 }
 
 export const featured: FeaturedProject[] = [
   {
-    name: 'Agents Place', kind: 'ИИ-сервис', url: 'https://agents-place.com/', shot: 'agents-place', about: 'Нейросети и ИИ-агенты в одном месте. Оплата за ответ, без подписки.',
+    name: 'Agents Place', kind: 'ИИ-сервис', url: 'https://agents-place.com/', shot: 'agents-place', toys: ['chat', 'bolt'], about: 'Нейросети и ИИ-агенты в одном месте. Оплата за ответ, без подписки.',
     bg: '#1f4d43', ink: '#c9f2d8',
     lead: 'Каталог ИИ-агентов и больше 30 моделей в одном окне: тексты, картинки, видео и музыка. Платишь за ответ, а не за подписку.',
     features: [
@@ -33,7 +35,7 @@ export const featured: FeaturedProject[] = [
     stack: ['Nuxt 4', 'Vue 3', 'Tiptap', 'Laravel'],
   },
   {
-    name: 'Dzyrd', kind: 'ИИ-сервис', url: 'https://dzyrd.io/', shot: 'dzyrd', about: 'Речевая аналитика: записывает, расшифровывает и разбирает звонки колл-центра.',
+    name: 'Dzyrd', kind: 'ИИ-сервис', url: 'https://dzyrd.io/', shot: 'dzyrd', toys: ['headphones', 'chart'], about: 'Речевая аналитика: записывает, расшифровывает и разбирает звонки колл-центра.',
     bg: '#2b4bf2', ink: '#ffffff',
     lead: 'Сервис слушает звонки колл-центра вместо руководителя: записывает, расшифровывает и показывает, где операторы теряют клиентов.',
     features: [
@@ -45,7 +47,7 @@ export const featured: FeaturedProject[] = [
     stack: ['Nuxt 4', 'Vue 3', 'Tailwind CSS', 'Chart.js'],
   },
   {
-    name: 'Оболочка', kind: 'Интернет-магазин', url: 'https://obolochkastore.ru/', shot: 'obolochka', about: 'Магазин косметики и всего для маникюра с каталогом, брендами и блогом.',
+    name: 'Оболочка', kind: 'Интернет-магазин', url: 'https://obolochkastore.ru/', shot: 'obolochka', toys: ['bag', 'heart'], about: 'Магазин косметики и всего для маникюра с каталогом, брендами и блогом.',
     bg: '#e8cdb5', ink: '#4a2412',
     lead: 'Магазин косметики и всего для маникюра. Каталог большой, поэтому главное здесь быстро найти нужное и не потеряться.',
     features: [
@@ -57,7 +59,7 @@ export const featured: FeaturedProject[] = [
     stack: ['Nuxt 3', 'Vue 3', 'Pinia', 'Laravel'],
   },
   {
-    name: 'Осетинский календарь', kind: 'Сайт и приложение', url: 'https://os-calendar.ru/', shot: 'os-calendar', about: 'Праздники, обычаи, молитвы и фамилии на русском и осетинском.',
+    name: 'Осетинский календарь', kind: 'Сайт и приложение', url: 'https://os-calendar.ru/', shot: 'os-calendar', toys: ['calendar', 'heart'], about: 'Праздники, обычаи, молитвы и фамилии на русском и осетинском.',
     bg: '#ffc933', ink: '#15161a',
     lead: 'Все осетинские праздники, обычаи, молитвы и фамилии в одном месте. На русском и на осетинском.',
     features: [

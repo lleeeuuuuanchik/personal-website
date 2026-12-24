@@ -26,10 +26,10 @@ useHead({
 </template>
 
 <style scoped>
-.intro { position: fixed; z-index: 10; inset: 0; background: var(--ink); pointer-events: none; animation: lift .8s 1.75s cubic-bezier(.76, 0, .24, 1) forwards; }
+.intro { position: fixed; z-index: 10; inset: 0; background: var(--ink); pointer-events: none; animation: lift .8s 2.8s cubic-bezier(.76, 0, .24, 1) forwards; }
 .intro::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: clamp(48px, 9vw, 160px); background: inherit; clip-path: ellipse(50% 100% at 50% 0); }
 .reel { height: 100%; overflow: hidden; }
-.reel p { height: 100%; display: grid; place-items: center; font: 900 min(calc(196vw / var(--n)), 100svh) / .8 var(--display); text-transform: uppercase; animation: reel 1.6s forwards; }
+.reel p { height: 100%; display: grid; place-items: center; font: 900 min(calc(196vw / var(--n)), 100svh) / .8 var(--display); text-transform: uppercase; animation: reel 2.6s forwards; }
 @keyframes reel {
   0%, 8% { transform: none; animation-timing-function: var(--ease); }
   27%, 30% { transform: translateY(-100%); animation-timing-function: var(--ease); }

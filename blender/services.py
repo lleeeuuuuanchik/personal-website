@@ -1,4 +1,5 @@
 """3D scenes for the first screens of the service pages: one file per service with the main object and two small ones.
+Project pages get two small objects each, in public/models/work.
 Run after about.py: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/services.py
 Then for each png in blender/out/small: cwebp -q 84 -alpha_q 90 NAME.png -o public/img/services/small/NAME.webp
 """
@@ -33,6 +34,14 @@ chart = root('chart')
 for x, h, m in ((-0.68, 0.8, YELLOW), (0, 1.3, TOMATO), (0.68, 1.9, COBALT)):
     add(rounded_box('bar', (0.52, 0.52, h), 0.12, (x, 0, h / 2 - 0.9)), m, chart)
 
+calendar = root('calendar')
+add(rounded_box('sheet', (1.8, 0.3, 1.8), 0.14), WHITE, calendar)
+add(rounded_box('head', (1.8, 0.36, 0.52), 0.14, (0, 0, 0.66)), TOMATO, calendar)
+for x in (-0.45, 0.45):
+    tube('hook', [(x, -0.12, 0.72), (x, -0.12, 1.08)], 0.07, DARK, calendar)
+for i in range(9):
+    add(rounded_box('day', (0.3, 0.1, 0.26), 0.05, (0.5 * (i % 3 - 1), -0.14, 0.14 - 0.4 * (i // 3)), 3), YELLOW if i == 4 else COBALT, calendar)
+
 # Hero: the main object and two small ones. Inside: one object per card, in the order of the texts in services.ts
 CAST = {
     'landing': (small['rocket'], ('bolt', 'star'), ('folder', 'palette', 'envelope', 'bolt')),
@@ -42,7 +51,13 @@ CAST = {
     'design': (bezier, ('palette', 'pencil'), ('pencil', 'picture', 'mouse', 'folder')),
     'fixes': (spanner, ('bug', 'bulb'), ('bolt', 'bug', 'bulb', 'floppy')),
 }
-ready = {**small, 'bag': bag, 'card': card, 'chart': chart}
+ready = {**small, 'bag': bag, 'card': card, 'chart': chart, 'calendar': calendar}
+WORK = {
+    'agents-place': ('chat', 'bolt'),
+    'dzyrd': ('headphones', 'chart'),
+    'obolochka': ('bag', 'heart'),
+    'os-calendar': ('calendar', 'heart'),
+}
 
 
 def pick(name):
@@ -59,17 +74,20 @@ def save(filename, roots):
     for r in roots:
         for o in (r, *r.children_recursive):
             o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(ROOT / 'public/models/services' / filename), export_format='GLB', use_selection=True,
+    bpy.ops.export_scene.gltf(filepath=str(ROOT / 'public/models' / filename), export_format='GLB', use_selection=True,
                               export_yup=True, export_apply=True, export_texcoords=False)
 
 
-(ROOT / 'public/models/services').mkdir(exist_ok=True)
+for folder in ('services', 'work'):
+    (ROOT / 'public/models' / folder).mkdir(exist_ok=True)
 for service, (main, hero, inside) in CAST.items():
     roots = [pick(n) for n in hero]
     main.name = 'main'
-    save(f'{service}.glb', [main, *roots])
+    save(f'services/{service}.glb', [main, *roots])
     main.name = service + '_main'
-    save(f'{service}-inside.glb', [pick(n) for n in inside])
+    save(f'services/{service}-inside.glb', [pick(n) for n in inside])
+for project, names in WORK.items():
+    save(f'work/{project}.glb', [pick(n) for n in names])
 
-for n in sorted({n for _, hero, inside in CAST.values() for n in (*hero, *inside)}):
+for n in sorted({n for _, hero, inside in CAST.values() for n in (*hero, *inside)} | {n for names in WORK.values() for n in names}):
     show({ready[n]: ((0, 0, 0), (6, 0, -20), 1)}, 320, 320, 2.6, OUT + f'small/{n}.png')
