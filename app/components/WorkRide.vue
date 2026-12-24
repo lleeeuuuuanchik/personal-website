@@ -2,7 +2,7 @@
 import { featured as source } from '~/data/projects'
 
 /**
- * Проекты одной длинной лентой: скролл вниз везёт её вбок, всё движение на CSS от --ride.
+ * Проекты одной длинной лентой: скролл вниз везёт её вбок, всё движение на CSS от --ride. На телефоне стопка вместо ленты.
  * Где scroll-driven анимаций нет или движение отключено, ленту листают вбок руками.
  */
 const { $t } = useNuxtApp()
@@ -78,7 +78,8 @@ h3 span { display: inline-block; }
 .bar i:nth-child(2) { background: #ffc933; }
 .bar i:nth-child(3) { background: #a6ebc9; }
 .phone { position: absolute; right: -9%; bottom: -7%; width: 25%; aspect-ratio: 390 / 800; border: clamp(5px, .55vw, 9px) solid var(--ink); border-radius: clamp(18px, 2.2vw, 36px); background: var(--ink); overflow: hidden; box-shadow: 0 1.6vw 4vw rgb(21 22 26 / .3); rotate: 5deg; }
-.phone img { width: 100%; height: auto; border-radius: clamp(13px, 1.7vw, 28px); }
+/* Вне потока: иначе Safari растягивает телефон по высоте снимка, хотя пропорции заданы */
+.phone img { position: absolute; top: 0; left: 0; width: 100%; height: auto; border-radius: clamp(13px, 1.7vw, 28px); }
 
 .info { max-width: 26ch; font-size: clamp(18px, 1.5vw, 24px); font-weight: 500; line-height: 1.35; }
 .kind { width: fit-content; margin-bottom: 14px; padding: 6px 14px; border-radius: 99px; background: var(--fg); color: var(--bg); font-size: 15px; line-height: 20px; }
@@ -91,25 +92,31 @@ h3 span { display: inline-block; }
 }
 
 @media (max-aspect-ratio: 1) {
-  .ride { --pane: calc(100vw + var(--side)); --pace: 1.5; }
-  h3 { width: min-content; font-size: min((100vw - 40px) / (var(--longest) * .47), 19svh); white-space: normal; }
-  .devices { position: relative; right: auto; bottom: auto; width: min(80vw, 52svh); }
+  /* На телефоне проекты листаются вниз, следующий накрывает предыдущий. Вбок лента останавливалась на половине панели */
+  .ride { --pane: 100vw; }
+  .stage, .track { height: auto; }
+  .stage, .strip { overflow: visible; }
+  .track { display: block; width: auto; }
+  .pane { position: sticky; top: 0; width: auto; height: 100svh; min-height: 520px; padding-bottom: calc(var(--side) + clamp(28px, 6svh, 64px)); }
+  .pane + .pane::before { inset: auto 0 calc(100% - 1px); width: auto; height: var(--side); clip-path: ellipse(50% 100% at 50% 100%); }
+  h3 { width: min-content; font-size: min((100vw - 2 * var(--pad)) / (var(--longest) * .47), 15svh); white-space: normal; }
+  .devices { position: relative; right: auto; bottom: auto; width: min(80vw, 36svh); }
   .bar { padding: 8px 12px; }
   .phone { right: -10%; bottom: -20%; width: 31%; }
   .info { max-width: 30ch; }
 }
 /* Маленький телефон */
-@media (max-aspect-ratio: 1) and (max-height: 700px) {
+@media (max-aspect-ratio: 1) and (max-height: 780px) {
   .pane { padding-top: 84px; }
-  h3 { font-size: min((100vw - 40px) / (var(--longest) * .47), 14svh); }
-  .devices { width: min(72vw, 36svh); }
+  h3 { font-size: min((100vw - 2 * var(--pad)) / (var(--longest) * .47), 14svh); }
+  .devices { width: min(72vw, 34svh); }
   .info { font-size: 16px; }
   .kind { display: none; }
   .open { margin-top: 14px; }
 }
 
 /* На совсем низком экране, например на телефоне боком, панель не влезает, там лента листается руками */
-@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (min-aspect-ratio: 1001/1000) {
   @supports (animation-timeline: view()) {
     .ride { --low: 0px; --run: calc(var(--pane) * var(--gaps)); --hold: calc(var(--side) + 12svh); view-timeline: --ride block; height: calc(100lvh + var(--run) * var(--pace) + var(--hold)); }
     .stage { position: sticky; top: 0; min-height: 0; }

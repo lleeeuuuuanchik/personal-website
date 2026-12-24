@@ -111,7 +111,8 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
 .bar i:nth-child(3) { background: #a6ebc9; }
 .bar span { margin-left: .8em; }
 .phone { aspect-ratio: 390 / 800; border: clamp(5px, .55vw, 9px) solid var(--ink); border-radius: clamp(20px, 2.4vw, 40px); background: var(--ink); overflow: hidden; box-shadow: 0 1.6vw 4vw rgb(21 22 26 / .3); }
-.phone img { width: 100%; height: auto; border-radius: clamp(15px, 1.9vw, 32px); }
+/* Вне потока: иначе Safari растягивает телефон по высоте снимка, хотя пропорции заданы */
+.phone img { position: absolute; top: 0; left: 0; width: 100%; height: auto; border-radius: clamp(15px, 1.9vw, 32px); }
 .devices .phone { position: absolute; top: 16%; right: -7%; width: 23%; rotate: 5deg; animation: rise .8s .2s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes rise { from { translate: 0 60svh; } }
 .toy { position: absolute; width: 21%; height: auto; animation: grow .7s cubic-bezier(.3, 1.7, .5, 1) backwards; }
