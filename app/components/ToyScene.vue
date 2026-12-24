@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Box3, Group, Vector3 } from 'three'
+import { Box3, Group, Vector3, type Object3D } from 'three'
+
+const { src = '/models/toys.glb' } = defineProps<{ src?: string }>()
 
 /**
  * Живые 3D-модели на местах картинок с data-toy внутри родителя.
@@ -18,6 +20,8 @@ interface Toy {
   /** Докрутка вокруг вертикали и её скорость */
   turn: number
   spin: number
+  /** Зрачки, если у предмета есть глаза */
+  pupils: Object3D[]
 }
 
 const REST: Record<string, readonly [number, number, number]> = {
@@ -25,8 +29,11 @@ const REST: Record<string, readonly [number, number, number]> = {
   code: [0, -0.32, 0],
   rocket: [0.1, -0.2, 0],
   browser: [0.14, -0.42, 0],
-  bag: [0.17, -0.42, 0],
+  chat: [0.1, -0.35, 0],
+  picture: [0.1, -0.35, 0],
   keycap: [-0.42, -0.35, 0],
+  four: [0.08, -0.25, 0],
+  zero: [0.08, -0.12, 0],
 }
 
 const canvas = useTemplateRef('canvas')
@@ -63,21 +70,23 @@ async function start() {
     renderer.forceContextLoss()
   })
   await breathe()
-  const models = await loadModels('/models/toys.glb')
+  const models = await loadModels(src)
   if (signal.aborted) return
 
   const toys = [...host.querySelectorAll<HTMLElement>('[data-toy]')].map((spot): Toy => {
-    const model = models.getObjectByName(spot.dataset.toy!)!
+    const model = models.getObjectByName(spot.dataset.toy!)!.clone()
     const box = new Box3().setFromObject(model)
     const size = box.getSize(new Vector3())
     model.position.sub(box.getCenter(new Vector3()))
     const fit = new Group()
     fit.add(model)
     fit.scale.setScalar(0.86 / Math.max(size.x, size.y))
+    const pupils: Object3D[] = []
+    model.traverse((node) => { if (node.name.startsWith('pupil')) pupils.push(node) })
     const group = new Group()
     group.add(fit)
     scene.add(group)
-    return { spot, group, rest: REST[spot.dataset.toy!]!, tilt: -(parseFloat(getComputedStyle(spot).rotate) || 0) * Math.PI / 180, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0 }
+    return { spot, group, rest: REST[spot.dataset.toy!]!, tilt: -(parseFloat(getComputedStyle(spot).rotate) || 0) * Math.PI / 180, x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0, pupils }
   })
 
   const resize = () => stage.resize(host.clientWidth, host.clientHeight)
@@ -146,12 +155,16 @@ async function start() {
       toy.turn += toy.spin * dt
 
       const box = toy.spot.getBoundingClientRect()
-      // Картинка внутри блока, который проявляется, растёт вместе с ним
-      const shown = 'fade' in toy.spot.dataset ? Number(getComputedStyle(toy.spot.parentElement!).opacity) : 1
       const lean = Math.abs(Math.cos(toy.tilt)) + Math.abs(Math.sin(toy.tilt))
-      const size = box.width / lean * shown
+      const size = box.width / lean
       toy.group.visible = size > 1
       toy.group.scale.setScalar(Math.max(size * unit, 0.001))
+      if (toy.pupils.length) {
+        const dx = (mouse.x + 1) / 2 * innerWidth - box.left - box.width / 2 - toy.x
+        const dy = (mouse.y + 1) / 2 * innerHeight - box.top - box.height / 2 - toy.y
+        const far = 0.12 / Math.max(Math.hypot(dx, dy), box.width * 0.3)
+        for (const pupil of toy.pupils) pupil.position.set(dx * far, -dy * far, 0)
+      }
       const bob = Math.sin(time * 1.2 + i * 2) * box.width * 0.03
       toy.group.position.set(
         (box.left + box.width / 2 - home.left - home.width / 2 + toy.x) * unit,

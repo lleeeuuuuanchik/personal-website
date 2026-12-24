@@ -40,10 +40,15 @@ export default defineNuxtPlugin((nuxtApp) => {
     shown = path
     // Только когда старой страницы уже нет, иначе её заголовок тоже начнёт появляться заново
     root.dataset.arrived = root.dataset.move
-    const el = hash ? document.getElementById(hash.slice(1)) : null
+    const target = () => hash ? document.getElementById(hash.slice(1)) : null
+    const el = target()
     if (landing.saved) window.scrollTo({ ...landing.saved, behavior: 'instant' })
     else if (el) el.scrollIntoView({ behavior: 'instant' })
-    else window.scrollTo({ top: 0, behavior: 'instant' })
+    else {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      // После страницы ошибки приложение монтируется заново, нужный блок появляется чуть позже
+      if (hash) requestAnimationFrame(() => target()?.scrollIntoView({ behavior: 'instant' }))
+    }
   })
   let shown = router.currentRoute.value.path
 })
