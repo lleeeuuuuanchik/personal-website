@@ -126,7 +126,7 @@ onMounted(() => {
 <style scoped>
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* --ground высота дуги, --toy размер верхнего предмета, --step угол между предметами */
-.hill { --ground: clamp(32px, 6vw, 96px); --toy: min(38vw, var(--screen) * .5); --step: 23deg; --side: .6; --move: .9s cubic-bezier(.35, 1.25, .45, 1); overflow: hidden; background: #2b4bf2; color: var(--fg); transition: color .3s .15s; touch-action: pan-y; user-select: none; }
+.hill { --ground: clamp(32px, 6vw, 96px); --toy: min(38vw, var(--screen) * .5); --step: 23deg; --side: .6; --move: .9s cubic-bezier(.35, 1.25, .45, 1); overflow: clip; background: #2b4bf2; color: var(--fg); transition: color .3s .15s; touch-action: pan-y; user-select: none; }
 .sky { position: absolute; inset: 0; visibility: hidden; }
 .sky.was { visibility: visible; }
 .sky.on { visibility: visible; z-index: 1; }
@@ -146,10 +146,11 @@ nav .on img { scale: 1; translate: calc(var(--x, 0) * -24px) 0; }
   nav a:hover img { rotate: -5deg; }
   nav a:not(.on):hover img { scale: calc(var(--side) * 1.12); }
 }
-.deal, .pitch { position: absolute; z-index: 5; bottom: calc(var(--ground) + 10vw); display: flex; flex-direction: column; align-items: flex-start; gap: min(20px, 2.4svh); }
+/* На низком широком окне опускаются, иначе упрутся в название */
+.deal, .pitch { position: absolute; z-index: 5; bottom: calc(var(--ground) + min(10vw, var(--screen) * .264 - 94px)); display: flex; flex-direction: column; align-items: flex-start; gap: min(20px, 2.4svh); }
 .deal { left: var(--edge); }
 .pitch { right: var(--edge); width: min(24vw, 400px); }
-.price { max-width: 5em; font: 900 min(6vw, var(--screen) * .11) / .84 var(--display); text-transform: uppercase; animation: pop .5s .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.price { max-width: 5em; font: 900 min(6vw, var(--screen) * .09) / .84 var(--display); text-transform: uppercase; animation: pop .5s .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 @keyframes pop { from { transform: translateY(30%) scale(.6); opacity: 0; } }
 .more { padding-bottom: 2px; border-bottom: 2px solid; font-weight: 500; text-decoration: none; }
 .pitch p { font-size: min(1.6vw, var(--screen) * .027); font-weight: 500; line-height: 1.3; }

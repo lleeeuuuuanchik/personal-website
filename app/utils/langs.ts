@@ -21,6 +21,8 @@ export function inLocal(rub: number, lang: Lang) {
 }
 
 export const langOf = (path: string) => (path.match(/^\/(en|de|ka)(?=\/|$)/)?.[1] ?? 'ru') as Lang
+/** Страницы под запросы из niches.ts есть только на русском, спрос на них проверен по России */
+export const RU_ONLY = /^\/services\/(clinics|ai|chatbots|ai-agents)\/?$/
 /** Адрес без языка: /en/work/ и /work/ это одна страница */
 export const bare = (path: string) => path.replace(/^\/(en|de|ka)(?=\/|$)/, '') || '/'
 export const localize = (path: string, lang: Lang) => lang === 'ru' ? path : `/${lang}${path === '/' ? '' : path}`
@@ -29,4 +31,4 @@ export const localize = (path: string, lang: Lang) => lang === 'ru' ? path : `/$
  * Первый заход на русскую страницу: у кого русского нет в настройках браузера, уходит на свой язык, по умолчанию на английский.
  * Срабатывает до отрисовки. Выбор в переключателе главнее. Роботов не трогаем, иначе русские страницы пропадут из поиска.
  */
-export const DETECT = `try{var l=localStorage.lang,n=(navigator.languages||[navigator.language]).map(function(x){return x.slice(0,2).toLowerCase()});if(!l&&!/bot|crawl|spider|yandex|lighthouse|pagespeed|headless/i.test(navigator.userAgent)&&!n.some(function(x){return/^(ru|uk|be|kk|ky|os)$/.test(x)}))l=/^(de|ka)$/.test(n[0])?n[0]:'en';if(/^(en|de|ka)$/.test(l)){sessionStorage.referrer=document.referrer;location.replace('/'+l+location.pathname+location.search+location.hash)}}catch(e){}`
+export const DETECT = `try{if(!${RU_ONLY}.test(location.pathname)){var l=localStorage.lang,n=(navigator.languages||[navigator.language]).map(function(x){return x.slice(0,2).toLowerCase()});if(!l&&!/bot|crawl|spider|yandex|lighthouse|pagespeed|headless/i.test(navigator.userAgent)&&!n.some(function(x){return/^(ru|uk|be|kk|ky|os)$/.test(x)}))l=/^(de|ka)$/.test(n[0])?n[0]:'en';if(/^(en|de|ka)$/.test(l)){sessionStorage.referrer=document.referrer;location.replace('/'+l+location.pathname+location.search+location.hash)}}}catch(e){}`

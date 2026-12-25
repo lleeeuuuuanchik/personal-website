@@ -57,8 +57,8 @@ function toggle() {
   setSound(sound.value)
   if (sound.value) clack()
 }
-/** Та же страница на другом языке. Обычная ссылка с перезагрузкой: словарь выбирается при загрузке */
-const same = (lang: Lang) => localize(bare(route.path), lang).replace(/\/?$/, '/')
+/** Та же страница на другом языке, а если перевода нет, список услуг. Обычная ссылка с перезагрузкой: словарь выбирается при загрузке */
+const same = (lang: Lang) => localize(lang !== 'ru' && RU_ONLY.test(route.path) ? '/services' : bare(route.path), lang).replace(/\/?$/, '/')
 function remember(lang: Lang) {
   try { localStorage.lang = lang } catch { /* приватный режим */ }
 }

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { everything } from '~/data/projects'
+import { niches, helpline } from '~/data/niches'
 import { services as source } from '~/data/services'
 
 const { $t, $lang } = useNuxtApp()
-const services = $t(source)
+const services = $lang === 'ru' ? [...source, ...niches] : $t(source)
 
 const index = services.findIndex(s => s.id === useRoute().params.id)
 if (index < 0) throw createError({ status: 404, fatal: true })
 const service = services[index]!
+const niche = niches.find(s => s.id === service.id)
 const next = services[(index + 1) % services.length]!
 const others = services.filter(s => s !== service)
 
@@ -15,7 +17,7 @@ usePageSeo(`${service.title} | ${$t('Леван Лазаров')}`, service.desc
 
 const { reachGoal } = useMetrika()
 const link = `${TELEGRAM}?text=${encodeURIComponent(`${$t('Привет! Хочу обсудить:')} ${$lang === 'de' ? service.name : service.name.toLowerCase()}.`)}`
-const examples = $t(service.examples.map(shot => everything.find(p => p.shot === shot)!))
+const examples = $t(service.examples.map(shot => [...everything, helpline].find(p => p.shot === shot)!))
 
 // Белый на странице не выделяется, поэтому у белой услуги вместо него цвет круга
 const light = service.bg === '#ffffff'
@@ -56,6 +58,12 @@ function toggle(i: number) {
           <LazyToyScene hydrate-on-visible :src="`/models/services/${service.id}-inside.glb`" />
         </div>
       </section>
+      <section v-if="niche">
+        <h2>{{ niche.tasks.title }}</h2>
+        <ul class="tasks">
+          <li v-for="[name, about] in niche.tasks.list" :key="name"><h3>{{ name }}</h3><p>{{ about }}</p></li>
+        </ul>
+      </section>
       <section v-if="examples.length">
         <h2>{{ $t('Уже делал') }}</h2>
         <WorkTiles :projects="examples" />
@@ -69,7 +77,8 @@ function toggle(i: number) {
           </div>
         </div>
       </section>
-      <OrderBuilder :service="service.name" />
+      <!-- Ботов и ИИ экранами не измерить, у них цена после разговора -->
+      <OrderBuilder v-if="!niche || niche.like" :service="niche?.like ?? service.name" />
       <nav class="others" aria-labelledby="others">
         <h2 id="others">{{ $t('Ещё делаю') }}</h2>
         <ul><li v-for="s in others" :key="s.id" :style="{ '--bg': s.bg, '--fg': s.ink }"><NuxtLink :to="$to(`/services/${s.id}`)">{{ s.name }}</NuxtLink></li></ul>
@@ -136,6 +145,11 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
   }
 }
 @keyframes hang { from { transform: translateY(45%) rotate(14deg); } }
+/* Задачи: крупное название слева, пояснение справа */
+.tasks li { display: grid; grid-template-columns: 5fr 7fr; gap: 12px clamp(20px, 4vw, 72px); align-items: baseline; padding: clamp(20px, 2vw, 34px) 0; border-top: 3px solid var(--ink); }
+.tasks li:last-child { border-bottom: 3px solid var(--ink); }
+.tasks h3 { font-size: clamp(36px, 4.2vw, 80px); }
+.tasks p { max-width: 46ch; font-size: clamp(18px, 1.5vw, 24px); font-weight: 500; line-height: 1.4; }
 /* Вопрос раскрывается вместе с цветом, высоту ведёт строка сетки */
 .faq { display: grid; gap: 10px; }
 .ask { --move: .55s cubic-bezier(.3, 1.25, .4, 1); border-radius: clamp(22px, 2.2vw, 36px); background: #fff; transition: background-color .35s, color .35s; }
@@ -163,6 +177,7 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
 .next img { position: absolute; top: 12%; right: 4%; width: min(26vw, 420px); height: auto; }
 @media (max-width: 1100px) { .inside { grid-template-columns: 1fr 1fr; row-gap: 72px; } article img { width: 62%; } }
 @media (max-width: 760px) {
+  .tasks li { grid-template-columns: minmax(0, 1fr); }
   .inside { grid-template-columns: minmax(0, 1fr); row-gap: 28px; padding-top: 12px; }
   article:nth-child(n) { --turn: -1deg; position: relative; margin: 0; padding: 26px 20px; }
   article:nth-child(even) { --turn: 1.2deg; }

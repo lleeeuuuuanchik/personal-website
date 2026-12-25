@@ -71,8 +71,8 @@ export function usePageSeo(title: string, description: string, path: string, typ
   useHead({
     link: [
       { rel: 'canonical', href: full(path) },
-      ...(Object.keys(LANGS) as Lang[]).map(lang => ({ rel: 'alternate', hreflang: lang, href: full(path, lang) } as const)),
-      { rel: 'alternate', hreflang: 'x-default', href: full(path, 'en') },
+      ...(RU_ONLY.test(path) ? [] : Object.keys(LANGS) as Lang[]).map(lang => ({ rel: 'alternate', hreflang: lang, href: full(path, lang) } as const)),
+      ...(RU_ONLY.test(path) ? [] : [{ rel: 'alternate', hreflang: 'x-default', href: full(path, 'en') } as const]),
     ],
     script: [{
       type: 'application/ld+json',
