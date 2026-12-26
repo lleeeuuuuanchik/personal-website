@@ -102,6 +102,7 @@ const texts: [ru: string, en: string, de: string, ka: string][] = [
   ['Доставляя Счастье', 'Dostavlyaya Schastye', 'Dostavlyaya Schastye', 'Dostavlyaya Schastye'],
   ['Статус', 'Status', 'Status', 'Status'],
   ['Агро ERP', 'Agro ERP', 'Agro ERP', 'Agro ERP'],
+  ['Мой сайт, чтобы учить немецкие слова', 'My own site for learning German words', 'Meine eigene Website zum Deutschlernen', 'ჩემი საიტი გერმანული სიტყვების სასწავლად'],
   ['Школа программирования', 'Programming school', 'Programmierschule', 'პროგრამირების სკოლა'],
   ['Маркетинговое агентство', 'Marketing agency', 'Marketingagentur', 'მარკეტინგული სააგენტო'],
   ['Коллекция мирового дизайна', 'World design collection', 'Sammlung internationalen Designs', 'მსოფლიო დიზაინის კოლექცია'],
