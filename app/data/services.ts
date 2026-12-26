@@ -91,7 +91,7 @@ export const services: Service[] = [
     ],
   },
   {
-    id: 'service', name: 'Веб-сервис', from: 100000, bg: '#a6ebc9', spot: '#ffc933', toys: ['code', 'gear'], examples: ['agents-place', 'dzyrd', 'os-calendar'],
+    id: 'service', name: 'Веб-сервис', from: 100000, bg: '#a6ebc9', spot: '#ffc933', toys: ['code', 'gear'], examples: ['agents-place', 'dzyrd', 'umlautik', 'os-calendar'],
     about: 'Личные кабинеты, отчёты, интеграции, ИИ внутри продукта',
     h1: 'Разработка веб-сервиса',
     title: 'Разработка веб-сервисов и личных кабинетов, от 100 000 ₽',

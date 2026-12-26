@@ -4,7 +4,7 @@ import { featured, type Project } from '~/data/projects'
 const { projects } = defineProps<{ projects: Project[] }>()
 
 // У проектов без своей страницы нет и своего цвета
-const PAPERS = ['#8ccbff', '#ffb5d2', '#a6ebc9', '#fff', '#c8b6ff']
+const PAPERS = ['#8ccbff', '#ffb5d2', '#a6ebc9', '#c8b6ff', '#fff']
 const tiles = computed(() => projects.map((p, i) => {
   const own = featured.find(f => f.shot === p.shot)
   return {

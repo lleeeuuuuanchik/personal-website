@@ -21,6 +21,8 @@ export interface FeaturedProject extends Project {
   /** Два предмета на первом экране страницы, модели собирает blender/services.py */
   toys: [string, string]
   ink: string
+  /** Делал один, без команды */
+  solo?: boolean
 }
 
 export const featured: FeaturedProject[] = [
@@ -61,6 +63,26 @@ export const featured: FeaturedProject[] = [
       ['Сложнее всего', 'Динамические таблицы', 'Причём писали мы их ещё без помощи ИИ.'],
       ['Что сейчас', 'Приносит пользу', 'Сервис работает, клиники решили с ним много проблем в своих колл-центрах.'],
       ['Что делал я', 'Огромное приложение', 'Фронтенд. Это не только лендинг, а целый сервис со сложными таблицами.'],
+    ],
+
+  },
+  {
+    name: 'Umlautik', kind: 'Личный проект', url: 'https://umlautik.ru/', shot: 'umlautik', toys: ['umlaut', 'headphones'], solo: true, about: 'Немецкие слова с артиклями, озвучкой и играми. Мой личный проект.',
+    bg: '#c8b6ff', ink: '#15161a',
+    title: 'Umlautik: сайт для изучения немецких слов на Nuxt',
+    lead: 'Сайт, где учат немецкие слова: игры, озвучка и повторение в нужный день. Сделал его для себя.',
+    features: [
+      { name: 'Игры', about: 'Восемь штук: артикли, слух, порядок слов, множественное число и «Молния» на 60 секунд' },
+      { name: 'Темы', about: 'Готовые наборы слов от A1 до B1 с примерами и озвучкой' },
+      { name: 'Свои слова', about: 'Можно вставить список из Quizlet, Excel или заметок и поделиться набором по ссылке' },
+      { name: 'Награды', about: 'Очки, дни подряд и фигурки за успехи, чтобы хотелось вернуться завтра' },
+    ],
+    stack: ['Nuxt 4', 'SQLite', 'PWA', 'Blender'],
+    story: [
+      ['Зачем он нужен', 'Учить немецкий', 'Это мой личный сайт для изучения языка. Пять минут в день, и до завтра.'],
+      ['Как запоминается', 'Повтор в срок', 'Ответил верно, и слово вернётся через день, потом через 3, 7, 14, 30 и 60 дней. Ошибся, и сайт сразу спросит ещё раз.'],
+      ['Чем удобен', 'Работает без интернета', 'Ставится на экран телефона, напоминает о повторении и озвучивает даже свои слова, прямо в браузере.'],
+      ['Что делал я', 'Всё сам', 'Дизайн, фронтенд, бэкенд и 3D-картинки для игр и наград.'],
     ],
 
   },
@@ -107,7 +129,6 @@ export const featured: FeaturedProject[] = [
 ]
 
 export const projects: Project[] = [
-  { name: 'Umlautik', url: 'https://umlautik.ru/', shot: 'umlautik', about: 'Мой сайт, чтобы учить немецкие слова' },
   { name: 'O2 Школа', url: 'https://o2.school/', shot: 'o2-school', about: 'Школа программирования' },
   { name: 'Serenity', url: 'https://serenity.agency/', shot: 'serenity', about: 'Маркетинговое агентство' },
   { name: 'Дизайн-коллектор', url: 'http://design-collector.ru/', shot: 'design-collector', about: 'Коллекция мирового дизайна' },
@@ -122,7 +143,7 @@ export const projects: Project[] = [
 ]
 
 /** Все проекты в порядке страницы /work: каждая третья плитка широкая, туда встают большие проекты */
-export const everything: Project[] = ['agents-place', 'ngc', 'seneca', 'obolochka', 'umlautik', 'o2-school', 'dzyrd', 'roddom', 'agro-erp', 'os-calendar', 'design-collector', 'serenity', 'mega', 'odva', 'avicenna', 'status']
+export const everything: Project[] = ['agents-place', 'ngc', 'seneca', 'umlautik', 'mega', 'o2-school', 'dzyrd', 'roddom', 'agro-erp', 'obolochka', 'design-collector', 'serenity', 'os-calendar', 'odva', 'avicenna', 'status']
   .map(shot => [...featured, ...projects].find(p => p.shot === shot)!)
 
 /** Проекты по темам, shots это поле shot */

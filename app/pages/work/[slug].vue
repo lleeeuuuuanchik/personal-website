@@ -79,7 +79,7 @@ const name = (shot: string, part: string) => flying.value === shot ? { viewTrans
       <section class="made">
         <h2>{{ $t('На\u00A0чём') }}</h2>
         <ul><li v-for="s in project.stack" :key="s" @pointerdown="clack">{{ s }}</li></ul>
-        <p>{{ $t('Работал в\u00A0команде') }}</p>
+        <p>{{ $t(project.solo ? 'Сделал всё\u00A0сам' : 'Работал в\u00A0команде') }}</p>
         <p class="similar">
           {{ $t('Нужно похожее?') }}
           <template v-for="(s, i) in similar" :key="s.id">{{ i ? ', ' : ' ' }}<NuxtLink :to="$to(`/services/${s.id}`)">{{ s.h1 }}</NuxtLink></template>

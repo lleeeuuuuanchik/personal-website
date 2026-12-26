@@ -42,6 +42,15 @@ for x in (-0.45, 0.45):
 for i in range(9):
     add(rounded_box('day', (0.3, 0.1, 0.26), 0.05, (0.5 * (i % 3 - 1), -0.14, 0.14 - 0.4 * (i // 3)), 3), YELLOW if i == 4 else COBALT, calendar)
 
+# Umlautik: the letter Ü, its dots are eyes
+umlaut = root('umlaut')
+bend = [(0.55 * math.cos(math.pi * (1 + i / 16)), 0, -0.35 + 0.55 * math.sin(math.pi * (1 + i / 16))) for i in range(17)]
+tube('stem', [(-0.55, 0, 0.35), *bend, (0.55, 0, 0.35)], 0.27, COBALT, umlaut)
+for x, m in ((-0.44, TOMATO), (0.44, YELLOW)):
+    add(ball('dot', 0.36, (x, 0, 1.02)), m, umlaut)
+    add(ball('eye', 0.24, (x, -0.2, 1.04), (1, 0.8, 1)), WHITE, umlaut)
+    add(ball('pupil', 0.125, (x, -0.36, 1.04), (1, 0.5, 1)), DARK, umlaut)
+
 # Hero: the main object and two small ones. Inside: one object per card, in the order of the texts in services.ts
 CAST = {
     'landing': (small['rocket'], ('bolt', 'star'), ('folder', 'palette', 'envelope', 'bolt')),
@@ -51,12 +60,13 @@ CAST = {
     'design': (bezier, ('palette', 'pencil'), ('pencil', 'picture', 'mouse', 'folder')),
     'fixes': (spanner, ('bug', 'bulb'), ('bolt', 'bug', 'bulb', 'floppy')),
 }
-ready = {**small, 'bag': bag, 'card': card, 'chart': chart, 'calendar': calendar}
+ready = {**small, 'bag': bag, 'card': card, 'chart': chart, 'calendar': calendar, 'umlaut': umlaut}
 WORK = {
     'agents-place': ('chat', 'bolt'),
     'dzyrd': ('headphones', 'chart'),
     'obolochka': ('bag', 'heart'),
     'os-calendar': ('calendar', 'heart'),
+    'umlautik': ('umlaut', 'headphones'),
 }
 
 
