@@ -66,7 +66,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppe
     curve to calc(100% - var(--m) + var(--puff) * .7) 50% with calc(100% - var(--m) - var(--r) * .2) calc(100% - var(--m) - 1px) / calc(100% - var(--m) + var(--puff) * .7) calc(100% - var(--m) - var(--r) * .4),
     curve to calc(100% - var(--m) - var(--r) * .8) calc(var(--m) - 1px) with calc(100% - var(--m) + var(--puff) * .7) calc(var(--m) + var(--r) * .4) / calc(100% - var(--m) - var(--r) * .2) calc(var(--m) + 1px),
     curve to calc(var(--m) + var(--r) * .8) calc(var(--m) - 1px) with 60% calc(var(--m) - var(--puff)) / 40% calc(var(--m) - var(--puff)), close);
-  position: relative; isolation: isolate; display: inline-flex; align-items: center; height: calc(var(--r) * 2); padding: 0 28px; border-radius: var(--r); font-weight: 500; text-decoration: none; color: var(--paper); transition: scale var(--spring), color .25s; }
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; height: calc(var(--r) * 2); padding: 0 28px; white-space: nowrap; border-radius: var(--r); font-weight: 500; text-decoration: none; color: var(--paper); transition: scale var(--spring), color .25s; }
 .button::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--face); transition: clip-path var(--spring), background-color .25s; }
 @supports (clip-path: shape(from 0 0, line to 1px 1px)) {
   .button::before { inset: calc(var(--m) * -1); border-radius: 0; clip-path: var(--rest); }

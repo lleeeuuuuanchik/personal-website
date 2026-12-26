@@ -60,10 +60,25 @@ for side in (-1, 1):
     add(plate('bow', fillet([(0, -1.22), (side * 0.48, -1.46), (side * 0.48, -0.98)][::side], 0.08), 0.08, 0.04, 0, -0.42), TOMATO, agent)
 add(ball('knot', 0.13, (0, -0.5, -1.22)), WHITE, agent)
 
+# Lessons: a book in a graduate cap
+book = root('book')
+add(rounded_box('pages', (1.5, 0.44, 1.72), 0.05, (0.06, 0, -0.42)), WHITE, book)
+for y in (-0.27, 0.27):
+    add(rounded_box('cover', (1.62, 0.12, 1.9), 0.055, (0, y, -0.42)), TOMATO, book)
+add(rounded_box('spine', (0.16, 0.62, 1.9), 0.07, (-0.78, 0, -0.42)), TOMATO, book)
+eyes(book, 0.28, -0.36, -0.2, 0.23)
+add(arc('smile', 0.25, 0.18, -0.62, 0.05, -0.36, 1.12, 0.76), DARK, book)
+add(turned('band', [(0.0, 0.5), (0.52, 0.5), (0.56, 0.86), (0.0, 0.86)]), DARK, book)
+board = add(rounded_box('board', (1.35, 1.35, 0.1), 0.04), DARK, book)
+board.data.transform(Matrix.Translation((0, 0, 0.92)) @ Matrix.Rotation(math.radians(45), 4, 'Z'))
+tube('cord', [(0, 0, 1.0), (0.5, -0.2, 1.0), (0.84, -0.34, 0.94), (0.88, -0.36, 0.5)], 0.035, YELLOW, book)
+add(ball('tassel', 0.11, (0.88, -0.36, 0.42), (1, 1, 1.5)), YELLOW, book)
+
 CAST = {
     'clinics': (kit, ('heart', 'calendar'), ('calendar', 'smiley', 'gear', 'loupe'), 2.6),
     'ai': (chip, ('bulb', 'bolt'), ('loupe', 'chat', 'headphones', 'code'), 2.75),
     'chatbots': (bubble, ('bolt', 'envelope'), ('chat', 'envelope', 'gear', 'smiley'), 2.75),
+    'teaching': (book, ('pencil', 'code'), ('bulb', 'smiley', 'rocket', 'loupe'), 2.9),
     'ai-agents': (agent, ('folder', 'code'), ('folder', 'gear', 'heart', 'chart'), 3.1),
 }
 for service, (main, hero, inside, width) in CAST.items():

@@ -24,10 +24,10 @@ export default defineNuxtPlugin(async () => {
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, t(v)])) as T
     return value
   }
-  /** «30 000 ₽», $350, 350 € или 950 ₾, в грузинском «от» это окончание, \u2060 не даёт ему уехать на другую строку. Знак и разделитель ставим сами: Node и браузер пишут лари по-разному */
-  const money = (rub: number) => {
+  /** «30 000 ₽», $350, 350 € или 950 ₾, в грузинском «от» это окончание, \u2060 не даёт ему уехать на другую строку, exact его убирает. Знак и разделитель ставим сами: Node и браузер пишут лари по-разному */
+  const money = (rub: number, exact = false) => {
     const sum = String(inLocal(rub, lang)).replace(/\B(?=(\d{3})+$)/g, { ru: '\u00A0', en: ',', de: '.', ka: '\u00A0' }[lang])
-    return { ru: `${sum}\u00A0₽`, en: `$${sum}`, de: `${sum}\u00A0€`, ka: `${sum}\u00A0₾-\u2060დან` }[lang]
+    return { ru: `${sum}\u00A0₽`, en: `$${sum}`, de: `${sum}\u00A0€`, ka: `${sum}\u00A0₾${exact ? '' : '-\u2060დან'}` }[lang]
   }
   const price = (from?: number) => from ? `${t('от')}\u00A0${money(from)}` : t('После разговора')
 

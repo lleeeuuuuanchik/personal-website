@@ -44,6 +44,7 @@ const cases = (shots: string[]) => $t(featured.filter(p => shots.includes(p.shot
         <h2 id="niches">Под задачу</h2>
         <div><NuxtLink v-for="s in niches" :key="s.id" :to="`/services/${s.id}`" :style="{ '--bg': s.bg, '--fg': s.ink }">{{ s.name }}<img :src="`/img/services/${s.id}.webp`" alt="" width="480" height="480" loading="lazy"></NuxtLink></div>
       </nav>
+      <TeachCard v-else />
       <OrderBuilder />
     </main>
   </div>
@@ -67,13 +68,14 @@ ul h2 a::after { content: ''; position: absolute; inset: 0; border-radius: inher
 .price { flex: none; width: min-content; font: 900 clamp(44px, 4.4vw, 84px) / .85 var(--display); }
 .deal img { min-width: 0; width: clamp(150px, 17vw, 320px); height: auto; margin: 0 -8px -8px 0; transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); }
 ul li:hover .deal img { transform: translateY(-10px) scale(1.06) rotate(-8deg); }
-.niches { margin-top: clamp(80px, 10vw, 176px); }
+.niches, .teach { margin-top: clamp(80px, 10vw, 176px); }
 .niches h2 { font-size: clamp(56px, 11vw, 200px); }
-.niches div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); margin-top: clamp(32px, 4vw, 72px); }
-.niches a { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 1.8vw, 34px); border-radius: clamp(24px, 2.6vw, 44px); background: var(--bg); color: var(--fg, var(--ink)); font: 900 clamp(34px, 3.4vw, 66px) / .9 var(--display); text-transform: uppercase; text-decoration: none; }
+.niches div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); margin-top: clamp(32px, 4vw, 72px); }
+.niches a { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 1.8vw, 34px); border-radius: clamp(24px, 2.6vw, 44px); background: var(--bg); color: var(--fg, var(--ink)); font: 900 clamp(min(34px, 8.6vw), 3vw, 60px) / .9 var(--display); text-transform: uppercase; text-decoration: none; }
 .niches img { align-self: flex-end; width: 78%; height: auto; margin: 16px -8px -8px 0; transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); }
 .niches a:hover img { transform: translateY(-10px) scale(1.06) rotate(-8deg); }
-@media (max-width: 1100px) { .niches div { grid-template-columns: 1fr 1fr; } }
+/* Пятая, последняя, занимает ряд целиком */
+@media (max-width: 1100px) { .niches div { grid-template-columns: 1fr 1fr; } .niches a:last-child { grid-column: 1 / -1; flex-direction: row; } .niches a:last-child img { width: 36%; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .deal img { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }

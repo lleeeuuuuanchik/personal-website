@@ -47,6 +47,7 @@ const skills = $t(['Дизайн', 'Фронтенд', 'Бэкенд', '3D', 'А
         <ClientFolders />
         <NuxtLink class="button" :to="$to('/work')">{{ $t('Смотреть проекты') }}</NuxtLink>
       </section>
+      <TeachCard />
       <MyResume />
     </main>
   </div>

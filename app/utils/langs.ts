@@ -7,8 +7,9 @@ export const LANGS = {
 } as const
 export type Lang = keyof typeof LANGS
 
-/** Цены из services.ts в местной валюте: курс ЦБ на 25.12.2026, округлено до 50. Те же суммы стоят словами в texts.ts */
+/** Цены из services.ts в местной валюте: курс ЦБ на 25.12.2026, округлено до 50, цена урока до целых. Те же суммы стоят словами в texts.ts */
 const LOCAL: Record<number, Record<Exclude<Lang, 'ru'>, number>> = {
+  1500: { en: 18, de: 17, ka: 47 },
   30000: { en: 350, de: 350, ka: 950 },
   60000: { en: 750, de: 700, ka: 1900 },
   100000: { en: 1200, de: 1150, ka: 3150 },
@@ -21,7 +22,7 @@ export function inLocal(rub: number, lang: Lang) {
 }
 
 export const langOf = (path: string) => (path.match(/^\/(en|de|ka)(?=\/|$)/)?.[1] ?? 'ru') as Lang
-/** Страницы под запросы из niches.ts есть только на русском, спрос на них проверен по России */
+/** Эти страницы из niches.ts есть только на русском, спрос на них проверен по России */
 export const RU_ONLY = /^\/services\/(clinics|ai|chatbots|ai-agents)\/?$/
 /** Адрес без языка: /en/work/ и /work/ это одна страница */
 export const bare = (path: string) => path.replace(/^\/(en|de|ka)(?=\/|$)/, '') || '/'

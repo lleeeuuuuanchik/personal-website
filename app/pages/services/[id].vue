@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { everything } from '~/data/projects'
-import { niches, helpline } from '~/data/niches'
+import { nichesIn, helpline } from '~/data/niches'
 import { services as source } from '~/data/services'
 
 const { $t, $lang } = useNuxtApp()
-const services = $lang === 'ru' ? [...source, ...niches] : $t(source)
+const niches = $t(nichesIn($lang))
+const services = [...$t(source), ...niches]
 
 const index = services.findIndex(s => s.id === useRoute().params.id)
 if (index < 0) throw createError({ status: 404, fatal: true })
@@ -19,6 +20,8 @@ const { reachGoal } = useMetrika()
 const link = `${TELEGRAM}?text=${encodeURIComponent(`${$t('Привет! Хочу обсудить:')} ${$lang === 'de' ? service.name : service.name.toLowerCase()}.`)}`
 const examples = $t(service.examples.map(shot => [...everything, helpline].find(p => p.shot === shot)!))
 
+// Грузинские буквы шире, без поправки длинный заголовок вылезает за поля
+const wide = $lang === 'ka' ? 1.06 : 1
 // Белый на странице не выделяется, поэтому у белой услуги вместо него цвет круга
 const light = service.bg === '#ffffff'
 const accent = { '--accent': light ? service.spot : service.bg, '--on-accent': service.ink }
@@ -33,15 +36,15 @@ function toggle(i: number) {
 <template>
   <div>
     <div class="follow">
-      <section class="stage toys" :style="{ '--bg': service.bg, '--fg': service.ink, '--spot': service.spot, '--letters': service.h1.length, '--sticker': light ? '#ffc933' : undefined }">
+      <section class="stage toys" :style="{ '--bg': service.bg, '--fg': service.ink, '--spot': service.spot, '--letters': service.h1.length * wide, '--longest': Math.max(...service.h1.split(' ').map(w => w.length)) * wide, '--sticker': light ? '#ffc933' : undefined }">
         <h1>{{ service.h1 }}</h1>
         <div class="scene">
           <img class="main" data-toy="main" :src="`/img/services/${service.id}.webp`" alt="" width="480" height="480" fetchpriority="high">
           <img v-for="toy in service.toys" :key="toy" class="small" :data-toy="toy" :src="`/img/services/small/${toy}.webp`" alt="" width="320" height="320">
-          <p class="tag"><span><template v-if="service.from">{{ $t('от') }} <b>{{ $money(service.from) }}</b></template><template v-else>{{ $t('цена после разговора') }}</template></span></p>
+          <p class="tag"><span><template v-if="niche?.per"><b>{{ $money(service.from!, true) }}</b> {{ niche.per }}</template><template v-else-if="service.from">{{ $t('от') }} <b>{{ $money(service.from) }}</b></template><template v-else>{{ $t('цена после разговора') }}</template></span></p>
         </div>
         <p class="lead">{{ service.lead }}</p>
-        <a class="button" :href="link" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: service.id, button_location: 'service_hero' })">{{ $t('Обсудить задачу') }}</a>
+        <a class="button" :href="link" target="_blank" rel="noopener" @click="reachGoal('discuss_click', { service_type: service.id, button_location: 'service_hero' })">{{ niche?.call ?? $t('Обсудить задачу') }}</a>
         <LazyToyScene :src="`/models/services/${service.id}.glb`" />
       </section>
     </div>
@@ -188,12 +191,12 @@ article p { min-height: 5.6em; margin-top: 14px; font-size: clamp(17px, 1.25vw, 
 }
 @media (max-aspect-ratio: 1) {
   .stage { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); row-gap: 16px; }
-  .stage h1 { justify-self: start; font-size: min(17.5vw, var(--screen) * .1); white-space: normal; }
+  .stage h1 { justify-self: start; font-size: min(17.5vw, (100vw - 2 * var(--edge)) / (var(--longest) * .46), var(--screen) * .1); white-space: normal; }
   .scene { --size: min(62vw, var(--screen) * .36, var(--screen) - 500px); grid-column: 1; place-self: center; }
   .scene::before { inset: 0 -3% auto; }
   .scene .small:nth-of-type(2) { left: -20%; }
   .scene .small:nth-of-type(3) { right: -20%; }
-  .tag { right: -22%; }
+  .tag { right: auto; left: 72%; }
   .lead { grid-area: 3 / 1; max-width: 34ch; }
   .stage .button { grid-area: 4 / 1; justify-self: start; }
 }

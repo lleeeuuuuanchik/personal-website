@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { featured as source } from '~/data/projects'
-import { niches } from '~/data/niches'
+import { nichesIn } from '~/data/niches'
 import { services } from '~/data/services'
 
 const { $t, $lang } = useNuxtApp()
@@ -12,7 +12,7 @@ if (index < 0) throw createError({ status: 404, fatal: true })
 const project = featured[index]!
 const host = new URL(project.url).hostname
 const next = featured[(index + 1) % featured.length]!
-const similar = [...$t(services), ...($lang === 'ru' ? niches : [])].filter(s => s.examples.includes(slug))
+const similar = $t([...services, ...nichesIn($lang)]).filter(s => s.examples.includes(slug))
 
 usePageSeo(`${project.title} | ${$t('Леван Лазаров')}`, project.lead, `/work/${slug}`, 'website', [
   { '@type': 'CreativeWork', 'name': project.name, 'description': project.lead, 'url': project.url, 'keywords': project.stack.join(', '), 'contributor': PERSON },
